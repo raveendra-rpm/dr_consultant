@@ -14,7 +14,6 @@ export interface IBooking {
   email?: string;
   patientType: 'new' | 'existing';
   reason: string;
-  paymentMethod: 'upi' | 'card' | 'netbanking';
   status: BookingStatus;
   createdAt: Date;
 }
@@ -31,9 +30,9 @@ const BookingSchema = new Schema<IBooking>({
   email: { type: String },
   patientType: { type: String, enum: ['new', 'existing'], required: true },
   reason: { type: String, required: true },
-  paymentMethod: { type: String, enum: ['upi', 'card', 'netbanking'], required: true },
   status: { type: String, enum: ['pending', 'confirmed', 'cancelled', 'completed'], default: 'pending' },
   createdAt: { type: Date, default: Date.now },
 });
 
-export default (models.Booking as mongoose.Model<IBooking>) || model<IBooking>('Booking', BookingSchema);
+delete mongoose.models.Booking;
+export default model<IBooking>('Booking', BookingSchema);

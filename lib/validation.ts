@@ -12,7 +12,6 @@ export const bookingCreateSchema = z.object({
   email: z.string().trim().email().optional().or(z.literal('')),
   patientType: z.enum(['new', 'existing']),
   reason: z.string().trim().min(3, 'Please describe your concern'),
-  paymentMethod: z.enum(['upi', 'card', 'netbanking']),
 });
 
 export const bookingUpdateSchema = z.object({

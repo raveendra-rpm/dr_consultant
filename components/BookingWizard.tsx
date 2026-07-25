@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 type ConsultType = 'quick' | 'detailed';
 type PatientType = 'new' | 'existing';
-type PaymentMethod = 'upi' | 'card' | 'netbanking';
+
 
 const STEP_LABELS = ['Consultation', 'Date & Time', 'Your Details', 'Payment', 'Confirmed'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -43,7 +43,7 @@ export default function BookingWizard() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [reason, setReason] = useState('');
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
+
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [bookingId, setBookingId] = useState<string | null>(null);
@@ -91,7 +91,6 @@ export default function BookingWizard() {
     }
 
     if (step === 4) {
-      if (!method) return setError(4, 'Please select a payment method.');
       setError(4, null);
       if (!consult || !date || !time) return;
 
@@ -112,7 +111,6 @@ export default function BookingWizard() {
             email: email.trim() || undefined,
             patientType,
             reason: reason.trim(),
-            paymentMethod: method,
           }),
         });
         const json = await res.json();
@@ -123,7 +121,7 @@ export default function BookingWizard() {
         }
         const typeLabel = consult.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)';
         setBookingId(json.booking._id);
-        setConfirmSummary(`${typeLabel} • ${date}, ${time} • ₹${consult.price} paid via ${method.toUpperCase()}`);
+        setConfirmSummary(`${typeLabel} • ${date}, ${time} • ₹${consult.price}`);
         setStep(5);
       } catch {
         setError(4, 'Could not reach the server. Please try again.');
@@ -143,7 +141,7 @@ export default function BookingWizard() {
       setPhone('');
       setEmail('');
       setReason('');
-      setMethod(null);
+
       setBookingId(null);
       setConfirmSummary('');
       setErrors({});
@@ -152,7 +150,7 @@ export default function BookingWizard() {
   }
 
   const nextLabel =
-    step === 4 ? `Pay ₹${consult?.price ?? 0} & Confirm` : step === 5 ? 'Book Another Consultation' : 'Continue';
+    step === 4 ? `Confirm Booking (₹${consult?.price ?? 0})` : step === 5 ? 'Book Another Consultation' : 'Continue';
 
   return (
     <section className="book-section" id="book-consultation">
@@ -339,21 +337,7 @@ export default function BookingWizard() {
                 <span>&#8377;{consult?.price}</span>
               </div>
             </div>
-            <div className="sub" style={{ marginBottom: '10px' }}>Choose payment method</div>
-            <div className="pay-methods">
-              <div className={'pay-opt' + (method === 'upi' ? ' selected' : '')} onClick={() => setMethod('upi')}>
-                <span className="ic">📱</span>UPI
-              </div>
-              <div className={'pay-opt' + (method === 'card' ? ' selected' : '')} onClick={() => setMethod('card')}>
-                <span className="ic">💳</span>Card
-              </div>
-              <div
-                className={'pay-opt' + (method === 'netbanking' ? ' selected' : '')}
-                onClick={() => setMethod('netbanking')}
-              >
-                <span className="ic">🏦</span>Netbanking
-              </div>
-            </div>
+
             {errors[4] && <div className="error" style={{ display: 'block' }}>{errors[4]}</div>}
           </div>
         )}
@@ -375,7 +359,7 @@ export default function BookingWizard() {
             &larr; Back
           </button>
           <button className="btn btn-primary" onClick={goNext} disabled={submitting}>
-            {submitting ? 'Processing payment...' : nextLabel}
+            {submitting ? 'Processing booking...' : nextLabel}
           </button>
         </div>
       </div>

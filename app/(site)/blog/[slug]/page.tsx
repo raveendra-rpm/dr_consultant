@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!tip) notFound();
 
   return (
-    <section className="blog-section">
+    <section className="blog-section" style={{ paddingTop: '160px' }}>
       <div className="container" style={{ maxWidth: 760 }}>
         <Link href="/blog" className="btn-outline" style={{ display: 'inline-block', marginBottom: 24 }}>
           &larr; All Articles

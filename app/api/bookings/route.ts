@@ -4,6 +4,7 @@ import { connectDB } from '@/lib/mongodb';
 import Booking from '@/lib/models/Booking';
 import { bookingCreateSchema, flattenZodError } from '@/lib/validation';
 import { requireAdmin } from '@/lib/requireAdmin';
+import { sendBookingEmail } from '@/lib/mailer';
 
 export async function GET(req: NextRequest) {
   const unauthorized = requireAdmin(req);
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
     const booking = await Booking.create({ ...data, status: 'pending' });
+
+    // Send email notification asynchronously
+    sendBookingEmail(booking).catch(console.error);
 
     return NextResponse.json({ booking }, { status: 201 });
   } catch (err) {
