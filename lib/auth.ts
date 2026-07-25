@@ -11,12 +11,12 @@ export interface AdminTokenPayload {
 }
 
 export function signAdminToken(email: string): string {
-  if (!JWT_SECRET) throw new Error('JWT_SECRET is not set. Add it to .env.local');
+  if (!JWT_SECRET) throw new Error('JWT_SECRET is not set. Add it to .env');
   return jwt.sign({ email, role: 'admin' } satisfies AdminTokenPayload, JWT_SECRET, { expiresIn: TOKEN_TTL });
 }
 
 export function verifyAdminToken(token: string): AdminTokenPayload | null {
-  if (!JWT_SECRET) throw new Error('JWT_SECRET is not set. Add it to .env.local');
+  if (!JWT_SECRET) throw new Error('JWT_SECRET is not set. Add it to .env');
   try {
     return jwt.verify(token, JWT_SECRET) as AdminTokenPayload;
   } catch {
@@ -28,7 +28,7 @@ export function verifyAdminCredentials(email: string, password: string): boolean
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
   if (!adminEmail || !adminPasswordHash) {
-    throw new Error('ADMIN_EMAIL / ADMIN_PASSWORD_HASH is not set. Add them to .env.local');
+    throw new Error('ADMIN_EMAIL / ADMIN_PASSWORD_HASH is not set. Add them to .env');
   }
   if (email.trim().toLowerCase() !== adminEmail.trim().toLowerCase()) return false;
   return bcrypt.compareSync(password, adminPasswordHash);

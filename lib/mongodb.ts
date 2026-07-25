@@ -17,7 +17,7 @@ global._mongooseCache = cache;
 
 export async function connectDB(): Promise<typeof mongoose> {
   if (!MONGODB_URI) {
-    throw new Error('MONGODB_URI is not set. Add it to .env.local');
+    throw new Error('MONGODB_URI is not set. Add it to .env');
   }
 
   if (cache.conn) {

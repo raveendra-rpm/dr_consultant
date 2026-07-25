@@ -1,4 +1,4 @@
-// One-off CLI helper to generate ADMIN_PASSWORD_HASH for .env.local
+// One-off CLI helper to generate ADMIN_PASSWORD_HASH for .env
 // Usage: node scripts/hash-password.js "yourPasswordHere"
 const bcrypt = require('bcryptjs');
 

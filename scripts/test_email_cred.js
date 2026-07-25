@@ -1,4 +1,4 @@
-require('dotenv').config({ path: '.env.local' });
+require('dotenv').config({ path: '.env' });
 
 
 // Let's create a JS test that imports nodemailer directly just to verify credentials.
