@@ -1,0 +1,9 @@
+/* Tailwind for the admin panel only. We intentionally skip the "preflight"
+   base-reset layer so this doesn't clash with the public site's style.css. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../admin/**/*.{ts,tsx}';
+
+.admin-root {
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}

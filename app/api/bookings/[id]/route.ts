@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { connectDB } from '@/lib/mongodb';
+import Booking from '@/lib/models/Booking';
+import { bookingUpdateSchema, flattenZodError } from '@/lib/validation';
+import { requireAdmin } from '@/lib/requireAdmin';
+
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+
+  try {
+    const { id } = await params;
+    const body = await req.json();
+    const { status } = bookingUpdateSchema.parse(body);
+
+    await connectDB();
+    const booking = await Booking.findByIdAndUpdate(id, { status }, { new: true });
+    if (!booking) {
+      return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    }
+    return NextResponse.json({ booking });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return NextResponse.json({ error: flattenZodError(err) }, { status: 400 });
+    }
+    console.error('PATCH /api/bookings/[id] error:', err);
+    return NextResponse.json({ error: 'Failed to update booking' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+
+  try {
+    const { id } = await params;
+    await connectDB();
+    const booking = await Booking.findByIdAndDelete(id);
+    if (!booking) {
+      return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error('DELETE /api/bookings/[id] error:', err);
+    return NextResponse.json({ error: 'Failed to delete booking' }, { status: 500 });
+  }
+}

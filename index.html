@@ -17,17 +17,6 @@
     <link rel="stylesheet" href="google-translate.css">
 </head>
 
-<script>
-    // Redirect first-time visitors to campaign page
-    // Uses sessionStorage so it only shows once per browser session
-    (function () {
-        if (!sessionStorage.getItem('visited')) {
-            sessionStorage.setItem('visited', 'true');
-            window.location.replace('campaign.html');
-        }
-    })();
-</script>
-
 <body>
     <!-- Navbar -->
     <nav class="navbar">
