@@ -12,3 +12,5 @@
 # misc
 *.log
 .DS_Store
+
+.claude

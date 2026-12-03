@@ -1,31 +1,38 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata, websiteSchema } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
+import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 
-export const metadata: Metadata = {
-  title: "Dr. Divya Singh | Obstetrician & Gynaecologist",
-  description: "Dr. Divya Singh is a highly experienced Obstetrician, Gynaecologist, and Fertility Specialist in Varanasi.",
-  openGraph: {
-    title: "Dr. Divya Singh | Obstetrician & Gynaecologist",
-    description: "Dr. Divya Singh is a highly experienced Obstetrician, Gynaecologist, and Fertility Specialist in Varanasi.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Dr. Divya Singh | Obstetrician & Gynaecologist",
-    description: "Dr. Divya Singh is a highly experienced Obstetrician, Gynaecologist, and Fertility Specialist in Varanasi.",
-  }
-};
+export const metadata: Metadata = pageMetadata({
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  path: '/',
+});
 
 import Script from 'next/script';
-import { getPublishedHealthTips } from '@/lib/getHealthTips';
+import { BLOG_PAGE_SIZE, getBlogArticles } from '@/lib/blogArticles';
+import { getPublicInstagramSection } from '@/lib/instagramPosts';
 import BookingWizard from '@/components/BookingWizard';
+import DoctorVideo from '@/components/DoctorVideo';
+import HomepageRibbon from '@/components/HomepageRibbon';
+import ConsultationFaq from '@/components/ConsultationFaq';
+import TestimonialCarousel from '@/components/TestimonialCarousel';
+import BlogCard from '@/components/BlogCard';
+import cityWomenIconAward from '@/public/images/awards_divyasingh.jpeg';
+
+export const revalidate = 300;
 
 export default async function Page() {
-  const healthTips = await getPublishedHealthTips(3);
+  const [healthTips, instagram] = await Promise.all([
+    getBlogArticles(BLOG_PAGE_SIZE),
+    getPublicInstagramSection(),
+  ]);
 
   return (
     <>
+      <JsonLd data={websiteSchema()} />
       {/*  */}
     <header className="hero" id="home">
         {/*  */}
@@ -43,7 +50,10 @@ export default async function Page() {
                     <p className="subtitle">Compassionate Care for Women</p>
                 </div>
 
-                <h1 className="hero-title">Dr. Divya <span className="highlight-text">Singh</span></h1>
+                <h1 className="hero-title">
+                    <span className="hero-title-part">Dr. Divya</span>{' '}
+                    <span className="hero-title-part highlight-text">Singh</span>
+                </h1>
 
                 <p className="qualifications">MBBS, MS, FMAS, D.MAS, FRM (KIEL, Germany)</p>
 
@@ -110,12 +120,14 @@ export default async function Page() {
     </section>
 
     {/*  */}
-    <section className="about" id="about">
+    <section className="about" id="about" aria-labelledby="about-title">
         <div className="container">
             <div className="about-layout">
                 <div className="about-left reveal-left">
                     <span className="eyebrow-label">Who I Am</span>
-                    <h2>A Doctor Committed to<br /><em>Women's Wellbeing</em></h2>
+                    <h2 className="about-title" id="about-title">
+                        A Doctor Committed to <span>Women’s Wellbeing</span>
+                    </h2>
                     <p className="about-lead">With over a decade of clinical excellence, Dr. Divya Singh brings world-class
                         expertise in obstetrics, gynaecology, and fertility to the heart of Varanasi.</p>
                     <div className="about-highlights">
@@ -168,286 +180,122 @@ export default async function Page() {
                         </div>
                     </div>
 
-                    {/*  */}
-                    <div className="about-video-thumb" id="openVideoModal" title="Watch: Meet Dr. Divya Singh">
-                        <div className="avt-thumbnail">
-                            <Image src="/assets/dr_divya.jpeg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Dr. Divya Singh - Meet the Doctor" />
-                            <div className="avt-overlay">
-                                <div className="avt-play-btn">
-                                    <i className="fas fa-play"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="avt-info">
-                            <span className="avt-label"><i className="fas fa-video"></i> Watch Video</span>
-                            <p>Meet Dr. Divya Singh</p>
-                            <span className="avt-duration">~60 sec introduction</span>
-                        </div>
-                    </div>
+                    <DoctorVideo videoUrl={process.env.DOCTOR_VIDEO_EMBED_URL?.trim()} />
                 </div>
             </div>
         </div>
     </section>
 
-    {/*  */}
-    <div className="video-modal-overlay" id="videoModal">
-        <div className="video-modal-box">
-            <button className="video-modal-close" id="closeVideoModal" aria-label="Close video">
-                <i className="fas fa-times"></i>
-            </button>
-            <div className="video-modal-inner">
-                <iframe id="videoIframe" title="Dr. Divya Singh - Meet the Doctor" frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen>
-                </iframe>
-            </div>
-            <p className="video-modal-caption"><i className="fas fa-user-md"></i> Dr. Divya Singh — Gynaecologist & Fertility
-                Specialist, Varanasi</p>
-        </div>
-    </div>
+    <HomepageRibbon />
 
-    {/*  */}
-    <section className="expertise" id="expertise">
-        <div className="container">
-            <div className="section-title text-center reveal-up">
+    <section className="expertise" id="expertise" aria-labelledby="expertise-title">
+        <div className="expertise-grid">
+            <div className="expertise-intro">
                 <span className="eyebrow-label">Specializations</span>
-                <h2>Area of Interest</h2>
-                <div className="divider"></div>
+                <h2 id="expertise-title">Area of Interest</h2>
                 <p>Specialized treatments and compassionate care in various fields of women's health.</p>
             </div>
-            <div className="expertise-grid">
-                <div className="expertise-card">
-                    <div className="icon-circle">
-                        <i className="fas fa-baby"></i>
-                    </div>
+
+            <article className="expertise-card expertise-card--pregnancy">
+                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-baby" /></span>
+                <div className="expertise-copy">
                     <h3>High Risk Pregnancy</h3>
                     <p>Expert care for complex pregnancies to ensure the safety of both mother and child.</p>
                 </div>
-                <div className="expertise-card">
-                    <div className="icon-circle">
-                        <i className="fas fa-x-ray"></i>
-                    </div>
+            </article>
+
+            <article className="expertise-card expertise-card--endoscopy">
+                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-x-ray" /></span>
+                <div className="expertise-copy">
                     <h3>Gynae Endoscopy</h3>
                     <p>Advanced minimally invasive surgical procedures for faster recovery.</p>
                 </div>
-                <div className="expertise-card">
-                    <div className="icon-circle">
-                        <i className="fas fa-child"></i>
-                    </div>
+            </article>
+
+            <article className="expertise-card expertise-card--adolescent">
+                <Image
+                    className="expertise-portrait"
+                    src="/images/health.jpg"
+                    alt=""
+                    fill
+                    sizes="(max-width: 580px) 90vw, (max-width: 960px) 45vw, 280px"
+                />
+                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-child" /></span>
+                <div className="expertise-copy">
                     <h3>Adolescent Health</h3>
                     <p>Comprehensive care and counseling for health issues during adolescence.</p>
                 </div>
-                <div className="expertise-card">
-                    <div className="icon-circle">
-                        <i className="fas fa-female"></i>
-                    </div>
-                    <h3>PCOS Care & Menopause</h3>
+            </article>
+
+            <article className="expertise-card expertise-card--hormonal">
+                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-female" /></span>
+                <div className="expertise-copy">
+                    <h3>PCOS Care &amp; Menopause</h3>
                     <p>Specialized management of PCOS, hormonal imbalances, and menopausal transitions.</p>
                 </div>
-            </div>
+            </article>
         </div>
     </section>
 
-    {/*  */}
-    <section className="process" id="process">
-        <div className="container">
-
-            <div className="section-title text-center reveal-up">
+    <section className="process" id="process" aria-labelledby="process-title">
+        <header className="process-header">
+            <div>
                 <span className="eyebrow-label">How It Works</span>
-                <h2>Consult Dr. Divya Online</h2>
-                <div className="divider"></div>
+                <h2 id="process-title">Consult Dr. Divya Online</h2>
                 <p>Get expert women's health advice from home — in just 4 easy steps.</p>
             </div>
+            <Link href="/book-online" className="btn-primary process-cta">
+                Book Your Consultation <i className="fas fa-arrow-right" aria-hidden="true" />
+            </Link>
+        </header>
 
-            <div className="process-steps">
-
-                <div className="process-step reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
-                    <div className="ps-icon">
-                        <i className="fas fa-calendar-check"></i>
-                    </div>
-                    <div className="ps-num">01</div>
-                    <h3>Book Appointment</h3>
-                    <p>Pick a convenient date &amp; time slot from available online slots in seconds.</p>
+        <ol className="process-steps" role="list">
+            <li className="process-step">
+                <div className="process-step-top" aria-hidden="true">
+                    <i className="fas fa-calendar-check" />
+                    <span>01</span>
                 </div>
-
-                <div className="ps-arrow"><i className="fas fa-chevron-right"></i></div>
-
-                <div className="process-step reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
-                    <div className="ps-icon">
-                        <i className="fas fa-lock"></i>
-                    </div>
-                    <div className="ps-num">02</div>
-                    <h3>Secure Payment</h3>
-                    <p>Pay securely via UPI, card, or net banking. Instant confirmation sent.</p>
+                <h3>Book Appointment</h3>
+                <p>Pick a convenient date &amp; time slot from available online slots in seconds.</p>
+            </li>
+            <li className="process-step">
+                <div className="process-step-top" aria-hidden="true">
+                    <i className="fas fa-lock" />
+                    <span>02</span>
                 </div>
-
-                <div className="ps-arrow"><i className="fas fa-chevron-right"></i></div>
-
-                <div className="process-step reveal-up" style={{"--delay":"0.3s"} as React.CSSProperties}>
-                    <div className="ps-icon">
-                        <i className="fas fa-video"></i>
-                    </div>
-                    <div className="ps-num">03</div>
-                    <h3>Video Consultation</h3>
-                    <p>Join a private HD video call with Dr. Divya at your scheduled time.</p>
+                <h3>Secure Payment</h3>
+                <p>Pay securely via UPI, card, or net banking. Instant confirmation sent.</p>
+            </li>
+            <li className="process-step">
+                <div className="process-step-top" aria-hidden="true">
+                    <i className="fas fa-video" />
+                    <span>03</span>
                 </div>
-
-                <div className="ps-arrow"><i className="fas fa-chevron-right"></i></div>
-
-                <div className="process-step reveal-up" style={{"--delay":"0.4s"} as React.CSSProperties}>
-                    <div className="ps-icon">
-                        <i className="fas fa-file-medical"></i>
-                    </div>
-                    <div className="ps-num">04</div>
-                    <h3>Get E-Prescription</h3>
-                    <p>Receive your digital prescription on WhatsApp or Email instantly after.</p>
+                <h3>Video Consultation</h3>
+                <p>Join a private HD video call with Dr. Divya at your scheduled time.</p>
+            </li>
+            <li className="process-step">
+                <div className="process-step-top" aria-hidden="true">
+                    <i className="fas fa-file-medical" />
+                    <span>04</span>
                 </div>
+                <h3>Get E-Prescription</h3>
+                <p>Receive your digital prescription on WhatsApp or Email instantly after.</p>
+            </li>
+        </ol>
 
-            </div>
-
-            <div className="process-cta-row reveal-up" style={{"--delay":"0.5s"} as React.CSSProperties}>
-                <div className="process-checks">
-                    <span><i className="fas fa-circle-check"></i> No travel required</span>
-                    <span><i className="fas fa-circle-check"></i> Available 7 days a week</span>
-                    <span><i className="fas fa-circle-check"></i> Reports upload supported</span>
-                </div>
-                <Link href="/book-online" className="btn-primary">Book Your Consultation <i
-                        className="fas fa-arrow-right"></i></Link>
-            </div>
-
-        </div>
+        <ul className="process-checks" role="list">
+            <li><i className="fas fa-circle-check" aria-hidden="true" /> No travel required</li>
+            <li><i className="fas fa-circle-check" aria-hidden="true" /> Available 7 days a week</li>
+            <li><i className="fas fa-circle-check" aria-hidden="true" /> Reports upload supported</li>
+        </ul>
     </section>
 
     {/*  */}
     <BookingWizard />
 
     {/*  */}
-    <section className="faq-section" id="faq">
-        <div className="container faq-container">
-            <div className="section-title text-center reveal-up">
-                <span className="eyebrow-label">Common Questions</span>
-                <h2>Frequently Asked Questions</h2>
-                <div className="divider"></div>
-                <p>Everything you need to know about consulting Dr. Divya online.</p>
-            </div>
-
-            <div className="faq-list">
-                <div className="faq-item reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>How does the online video consultation work?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Once you book a slot and complete the payment, you will receive a secure video link via
-                            WhatsApp and email. Simply click the link at your scheduled time to connect with Dr. Divya
-                            directly from your phone or computer.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.15s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Is the digital prescription valid at physical pharmacies?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Yes, absolutely. The e-prescription provided after your consultation is completely valid and
-                            accepted by all pharmacies and diagnostic centers across India.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>What is your refund and reschedule policy?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>You can reschedule your appointment up to 2 hours before the scheduled time at no extra cost.
-                            If you need to cancel, full refunds are provided for cancellations made at least 12 hours in
-                            advance.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.25s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Can I communicate with the doctor in Hindi?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Yes! Dr. Divya is fluent in both Hindi and English. You can discuss your health concerns
-                            comfortably in the language you prefer.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.3s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Can I share my previous medical reports and scans?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Yes, you can easily upload your past medical reports, prescriptions, or ultrasound scans
-                            through WhatsApp before your consultation so the doctor can review them in advance.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.35s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Is my personal health information kept private and secure?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>We prioritize your privacy. All video calls are end-to-end encrypted, and your medical
-                            records and history are kept strictly confidential.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.4s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Do I need to download a specific app for the video call?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>No special app is required. The video link works directly in your web browser on your
-                            smartphone, tablet, or laptop.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.45s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>What if my internet disconnects during the consultation?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Don't worry. If the call drops due to internet issues, we will try to reconnect immediately.
-                            If the connection fails entirely, we will quickly arrange a phone call or reschedule your
-                            slot.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.5s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>Can I consult online for pregnancy-related issues?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Yes, online consultations are great for routine pregnancy follow-ups, discussing symptoms,
-                            and reviewing scan reports. However, physical emergencies require an immediate in-clinic
-                            visit.</p>
-                    </div>
-                </div>
-
-                <div className="faq-item reveal-up" style={{"--delay":"0.55s"} as React.CSSProperties}>
-                    <button className="faq-question">
-                        <span>How soon will I receive my e-prescription after the call?</span>
-                        <i className="fas fa-chevron-down faq-icon"></i>
-                    </button>
-                    <div className="faq-answer">
-                        <p>Your e-prescription and a summary of the doctor's advice will be sent to your WhatsApp and
-                            registered email address within 15-30 minutes after the consultation ends.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <ConsultationFaq />
 
     {/*  */}
     <section className="testimonials" id="reviews">
@@ -459,9 +307,9 @@ export default async function Page() {
                 <p>Read what our patients have to say about their online and in-clinic consultation experiences.</p>
             </div>
 
-            <div className="testimonials-grid">
+            <TestimonialCarousel>
                 {/*  */}
-                <div className="testimonial-card reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
+                <div className="testimonial-card">
                     <i className="fas fa-quote-right quote-mark"></i>
                     <div className="stars">
                         <i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i
@@ -480,7 +328,7 @@ export default async function Page() {
                 </div>
 
                 {/*  */}
-                <div className="testimonial-card reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
+                <div className="testimonial-card">
                     <i className="fas fa-quote-right quote-mark"></i>
                     <div className="stars">
                         <i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i
@@ -499,7 +347,7 @@ export default async function Page() {
                 </div>
 
                 {/*  */}
-                <div className="testimonial-card reveal-up" style={{"--delay":"0.3s"} as React.CSSProperties}>
+                <div className="testimonial-card">
                     <i className="fas fa-quote-right quote-mark"></i>
                     <div className="stars">
                         <i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i
@@ -516,7 +364,7 @@ export default async function Page() {
                         </div>
                     </div>
                 </div>
-            </div>
+            </TestimonialCarousel>
         </div>
     </section>
 
@@ -530,19 +378,30 @@ export default async function Page() {
             </div>
             <div className="awards-grid">
                 <div className="award-card reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
-                    <div className="award-ribbon"><i className="fas fa-trophy"></i></div>
-                    <div className="award-body">
-                        <span className="award-year">2026</span>
-                        <h3>Aspiring Women Award</h3>
-                        <p>by <strong>Hindustan Times</strong> — Recognizing outstanding women leaders in India.</p>
-                    </div>
-                </div>
-                <div className="award-card reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
-                    <div className="award-ribbon"><i className="fas fa-medal"></i></div>
+                    <Image
+                        src={cityWomenIconAward}
+                        className="award-photo"
+                        alt="City Women Icon Award plaque presented to Dr. Divya Singh"
+                        sizes="(max-width: 768px) 90vw, (max-width: 1200px) 30vw, 350px"
+                    />
                     <div className="award-body">
                         <span className="award-year">2026</span>
                         <h3>City Women Icon Award</h3>
                         <p>Excellence in Healthcare &amp; Community Service in Varanasi.</p>
+                    </div>
+                </div>
+                <div className="award-card reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
+                    <div
+                        className="award-ribbon"
+                        style={{ aspectRatio: `${cityWomenIconAward.width} / ${cityWomenIconAward.height}` }}
+                        aria-hidden="true"
+                    >
+                        <i className="fas fa-trophy"></i>
+                    </div>
+                    <div className="award-body">
+                        <span className="award-year">2026</span>
+                        <h3>Aspiring Women Award</h3>
+                        <p>by <strong>Hindustan Times</strong> — Recognizing outstanding women leaders in India.</p>
                     </div>
                 </div>
                 <div className="award-card award-card--quote reveal-up" style={{"--delay":"0.3s"} as React.CSSProperties}>
@@ -556,114 +415,43 @@ export default async function Page() {
     </section>
 
     {/*  */}
-    <section className="instagram-section">
-        <span className="eyebrow-label">@dr.divya.singh__</span>
-        <h2>Discover us on Instagram</h2>
+    <section className="instagram-section" id="instagram" aria-labelledby="instagram-title">
+        <span className="eyebrow-label">{instagram.settings.handle}</span>
+        <h2 id="instagram-title">Discover us on Instagram</h2>
 
-        <div className="marquee-wrapper">
-            <div className="reels-track">
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DYm8t0Fxtqx/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel1.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 1" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>Pregnancy Diet Tips</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DY4UxL9xd_y/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel2.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 2" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>PCOS Myths Busted</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DZZMIjbxsaM/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel1.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 3" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>When to see a doctor</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DZsfxgLSaHC/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel2.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 4" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>Healthy Habits for Women</h3>
-                        </div>
-                    </div>
-                </a>
-
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DZu88qTyTjt/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel5.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 5" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>Pregnancy Diet Tips</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DaVouX-ytMV/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel6.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 6" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>PCOS Myths Busted</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DakUrl8Kbwd/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel5.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 7" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>When to see a doctor</h3>
-                        </div>
-                    </div>
-                </a>
-                {/*  */}
-                <a href="https://www.instagram.com/dr.divya.singh__/reel/DapAOkryO2V/" target="_blank"
-                    className="reel-card">
-                    <Image src="/images/reel6.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Instagram Video Thumbnail 8" />
-                    <div className="reel-overlay">
-                        <div className="play-button"><i className="fas fa-play"></i></div>
-                        <div className="reel-text">
-                            <span className="tag">Instagram Post</span>
-                            <h3>Healthy Habits for Women</h3>
-                        </div>
-                    </div>
-                </a>
+        {instagram.posts.length > 0 && (
+            <div className="instagram-grid">
+                {instagram.posts.map((post) => (
+                    <a
+                        key={post._id}
+                        className="instagram-post"
+                        href={post.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${post.title} on Instagram (opens in a new tab)`}
+                    >
+                        {post.thumbnail ? (
+                            <Image
+                                src={post.thumbnail}
+                                fill
+                                sizes="(max-width: 768px) 46vw, (max-width: 1040px) 23vw, 300px"
+                                alt={post.title}
+                                unoptimized={post.thumbnail.startsWith('/images/uploads/')}
+                            />
+                        ) : (
+                            <span className="instagram-post-fallback">
+                                <i className="fab fa-instagram" aria-hidden="true" />
+                                <span>{post.title}</span>
+                            </span>
+                        )}
+                        <span className="instagram-reel-icon" aria-hidden="true"><i className="fas fa-play" /></span>
+                    </a>
+                ))}
             </div>
-        </div>
+        )}
 
-        <a href="https://instagram.com/" className="instagram-btn" target="_blank" rel="noopener noreferrer">
-            Follow @drdivyasingh &rarr;
+        <a href={instagram.settings.profileUrl} className="instagram-btn" target="_blank" rel="noopener noreferrer">
+            Follow {instagram.settings.handle} &rarr;
         </a>
     </section>
 
@@ -674,92 +462,12 @@ export default async function Page() {
                 <span className="eyebrow-label">Health &amp; Wellness</span>
                 <h2>Health Tips &amp; Insights</h2>
                 <div className="divider"></div>
-                <p>Expert guidance on PCOS, pregnancy care, fertility and women's wellness — by Dr. Divya Singh.</p>
+                <p>Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic.</p>
             </div>
 
             <div className="blog-grid">
-
-                {healthTips.length > 0 ? (
-                  healthTips.map((tip, i) => (
-                    <Link
-                      key={tip._id}
-                      href={`/blog/${tip.slug}`}
-                      className="blog-card reveal-up"
-                      style={{ '--delay': `${0.1 * (i + 1)}s` } as React.CSSProperties}
-                    >
-                      <div className="blog-card-img">
-                        <Image
-                          src={tip.coverImage}
-                          width={800}
-                          height={800}
-                          style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
-                          alt={tip.title}
-                        />
-                        <span className="blog-card-tag">{tip.tag}</span>
-                      </div>
-                      <div className="blog-card-body">
-                        <span className="blog-card-date">
-                          <i className="far fa-calendar-alt"></i>{' '}
-                          {new Date(tip.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                          &nbsp;·&nbsp; {tip.readMins} min read
-                        </span>
-                        <h3>{tip.title}</h3>
-                        <p>{tip.excerpt}</p>
-                        <span className="blog-card-link">Read Article <i className="fas fa-arrow-right"></i></span>
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <>
-                    {/*  */}
-                    <Link href="#" className="blog-card reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
-                        <div className="blog-card-img">
-                            <Image src="/images/reel1.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Pregnancy Care" />
-                            <span className="blog-card-tag">Pregnancy</span>
-                        </div>
-                        <div className="blog-card-body">
-                            <span className="blog-card-date"><i className="far fa-calendar-alt"></i> July 10, 2026 &nbsp;·&nbsp; 5
-                                min read</span>
-                            <h3>Essential Diet Tips for a Healthy First Trimester</h3>
-                            <p>Discover the superfoods and vital nutrients needed during the crucial first three months of
-                                pregnancy.</p>
-                            <span className="blog-card-link">Read Article <i className="fas fa-arrow-right"></i></span>
-                        </div>
-                    </Link>
-
-                    {/*  */}
-                    <Link href="#" className="blog-card reveal-up" style={{"--delay":"0.2s"} as React.CSSProperties}>
-                        <div className="blog-card-img">
-                            <Image src="/images/reel2.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="PCOS" />
-                            <span className="blog-card-tag">PCOS</span>
-                        </div>
-                        <div className="blog-card-body">
-                            <span className="blog-card-date"><i className="far fa-calendar-alt"></i> June 24, 2026 &nbsp;·&nbsp; 4
-                                min read</span>
-                            <h3>Managing PCOS: Lifestyle Changes That Actually Work</h3>
-                            <p>Learn how diet, stress management and exercise help control PCOS symptoms effectively.</p>
-                            <span className="blog-card-link">Read Article <i className="fas fa-arrow-right"></i></span>
-                        </div>
-                    </Link>
-
-                    {/*  */}
-                    <Link href="#" className="blog-card reveal-up" style={{"--delay":"0.3s"} as React.CSSProperties}>
-                        <div className="blog-card-img">
-                            <Image src="/images/reel5.jpg" width={800} height={800} style={{ width: '100%', height: 'auto', objectFit: 'cover' }} alt="Menopause" />
-                            <span className="blog-card-tag">Wellness</span>
-                        </div>
-                        <div className="blog-card-body">
-                            <span className="blog-card-date"><i className="far fa-calendar-alt"></i> June 15, 2026 &nbsp;·&nbsp; 4
-                                min read</span>
-                            <h3>5 Signs You Shouldn't Ignore During Menopause</h3>
-                            <p>Understanding what's normal during the transition and when to consult a specialist.</p>
-                            <span className="blog-card-link">Read Article <i className="fas fa-arrow-right"></i></span>
-                        </div>
-                    </Link>
-                  </>
-                )}
-
-            </div>{/*  */}
+                {healthTips.map((article) => <BlogCard key={article.slug} article={article} />)}
+            </div>
 
             <div className="text-center reveal-up" style={{"--delay":"0.4s","marginTop":"44px"} as React.CSSProperties}>
                 <Link href="/blog" className="btn-outline">View All Articles</Link>
@@ -770,59 +478,11 @@ export default async function Page() {
 
 
     {/*  */}
-    <section className="cta-section" id="contact">
-        <div className="cta-bg-overlay"></div>
-        <div className="container cta-container">
-            <div className="cta-content reveal-up">
-                <span className="eyebrow-label light">Get In Touch</span>
-                <h2>Ready to Take Charge<br />of Your Health?</h2>
-                <p>Book a private, expert online consultation with Dr. Divya Singh today. Simple, secure, and from the
-                    comfort of your home.</p>
-                <div className="cta-buttons">
-                    <a href="tel:+91XXXXXXXXXX" className="btn-white"><i className="fas fa-phone-volume"></i> Call Now</a>
-                    <a href="https://wa.me/91XXXXXXXXXX" className="btn-white-outline"><i className="fab fa-whatsapp"></i>
-                        WhatsApp</a>
-                </div>
-            </div>
-            <div className="contact-card reveal-right">
-                <h3>Clinic Details</h3>
-                <div className="contact-info-row">
-                    <i className="fas fa-hospital-alt"></i>
-                    <div>
-                        <strong>Hospital</strong>
-                        <p><a href="https://sudhasurgicalhospital.com" target="_blank" rel="noopener noreferrer"
-                                style={{"color":"inherit","textDecoration":"underline"} as React.CSSProperties}>Sudha Surgical Multispeciality
-                                Hospital, Varanasi</a></p>
-                    </div>
-                </div>
-                <div className="contact-info-row">
-                    <i className="fas fa-phone"></i>
-                    <div>
-                        <strong>Phone</strong>
-                        <p>+91 XXXXX XXXXX</p>
-                    </div>
-                </div>
-                <div className="contact-info-row">
-                    <i className="fas fa-envelope"></i>
-                    <div>
-                        <strong>Email</strong>
-                        <p>divyasinghds@gmail.com</p>
-                    </div>
-                </div>
-                <div className="contact-socials">
-                    <Link href="#"><i className="fab fa-facebook-f"></i></Link>
-                    <Link href="#"><i className="fab fa-instagram"></i></Link>
-                    <Link href="#"><i className="fab fa-youtube"></i></Link>
-                    <Link href="#"><i className="fab fa-linkedin-in"></i></Link>
-                </div>
-            </div>
-        </div>
-    </section>
 
     
 
     {/*  */}
-    <a href="https://wa.me/91XXXXXXXXXX" className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
+    <a href={CLINIC_WHATSAPP_URL} className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp">
         <i className="fab fa-whatsapp"></i>
     </a>

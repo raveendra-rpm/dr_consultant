@@ -1,20 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Patient Login | Dr. Divya Singh",
   description: "Login to access your reports and consultation history.",
-  openGraph: {
-    title: "Patient Login | Dr. Divya Singh",
-    description: "Login to access your reports and consultation history.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Patient Login | Dr. Divya Singh",
-    description: "Login to access your reports and consultation history.",
-  }
-};
+  path: '/login',
+  noIndex: true,
+});
 
 import Script from 'next/script';
 

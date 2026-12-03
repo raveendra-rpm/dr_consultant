@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { formatBookingDate, getBookingClock, getSlotMinutes, hasBookingSlotPassed } from '@/lib/bookingDate';
 
 type ConsultType = 'quick' | 'detailed';
 type PatientType = 'new' | 'existing';
@@ -9,22 +10,13 @@ type PatientType = 'new' | 'existing';
 const STEP_LABELS = ['Consultation', 'Date & Time', 'Your Details', 'Payment', 'Confirmed'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TIMES = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM'];
+const MONTH_LABEL = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const DATE_LABEL = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' });
 
 const CONSULT_OPTIONS: { type: ConsultType; price: number; mins: number }[] = [
   { type: 'quick', price: 1000, mins: 15 },
   { type: 'detailed', price: 1500, mins: 30 },
 ];
-
-function buildUpcomingDates() {
-  const today = new Date();
-  const out: Date[] = [];
-  for (let i = 1; i <= 7; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    out.push(d);
-  }
-  return out;
-}
 
 function slotsForDate(dateStr: string) {
   let seed = 0;
@@ -35,7 +27,9 @@ function slotsForDate(dateStr: string) {
 export default function BookingWizard() {
   const [step, setStep] = useState(1);
   const [type, setType] = useState<ConsultType | null>(null);
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useState<Date | null>(null);
+  const [month, setMonth] = useState<Date | null>(null);
+  const [clock, setClock] = useState(() => getBookingClock());
   const [time, setTime] = useState<string | null>(null);
   const [patientType, setPatientType] = useState<PatientType>('new');
   const [name, setName] = useState('');
@@ -50,8 +44,20 @@ export default function BookingWizard() {
   const [confirmSummary, setConfirmSummary] = useState<string>('');
 
   const consult = useMemo(() => CONSULT_OPTIONS.find((c) => c.type === type) ?? null, [type]);
-  const upcomingDates = useMemo(() => buildUpcomingDates(), []);
-  const slots = useMemo(() => (date ? slotsForDate(date) : []), [date]);
+  const dateLabel = date ? formatBookingDate(date) : '';
+  const slots = useMemo(() => (dateLabel ? slotsForDate(dateLabel) : []), [dateLabel]);
+  const displayedMonth = month ?? date ?? clock.day;
+  const year = displayedMonth.getUTCFullYear();
+  const monthIndex = displayedMonth.getUTCMonth();
+  const firstDay = new Date(Date.UTC(year, monthIndex, 1));
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const currentMonth = new Date(Date.UTC(clock.day.getUTCFullYear(), clock.day.getUTCMonth(), 1));
+
+  useEffect(() => {
+    if (step !== 2) return;
+    const timer = window.setInterval(() => setClock(getBookingClock()), 15_000);
+    return () => window.clearInterval(timer);
+  }, [step]);
 
   function setError(n: number, msg: string | null) {
     setErrors((prev) => {
@@ -70,12 +76,20 @@ export default function BookingWizard() {
     if (step === 1) {
       if (!type) return setError(1, 'Please select a consultation type to continue.');
       setError(1, null);
+      setClock(getBookingClock());
       setStep(2);
       return;
     }
 
     if (step === 2) {
       if (!date || !time) return setError(2, 'Please select a date and an available time slot.');
+      const minutes = getSlotMinutes(time);
+      const currentClock = getBookingClock();
+      if (minutes === null || hasBookingSlotPassed(date, minutes, currentClock)) {
+        setClock(currentClock);
+        setTime(null);
+        return setError(2, 'That time has passed. Please select another date or time.');
+      }
       setError(2, null);
       setStep(3);
       return;
@@ -103,7 +117,7 @@ export default function BookingWizard() {
             consultationType: consult.type,
             price: consult.price,
             durationMins: consult.mins,
-            date,
+            date: dateLabel,
             timeSlot: time,
             patientName: name.trim(),
             age: Number(age),
@@ -121,7 +135,7 @@ export default function BookingWizard() {
         }
         const typeLabel = consult.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)';
         setBookingId(json.booking._id);
-        setConfirmSummary(`${typeLabel} • ${date}, ${time} • ₹${consult.price}`);
+        setConfirmSummary(`${typeLabel} • ${dateLabel}, ${time} • ₹${consult.price}`);
         setStep(5);
       } catch {
         setError(4, 'Could not reach the server. Please try again.');
@@ -134,6 +148,7 @@ export default function BookingWizard() {
     if (step === 5) {
       setType(null);
       setDate(null);
+      setMonth(null);
       setTime(null);
       setPatientType('new');
       setName('');
@@ -156,7 +171,7 @@ export default function BookingWizard() {
     <section className="book-section" id="book-consultation">
       <div className="book-widget">
         <div className="widget-header">
-          <div className="eyebrow">Consult Dr. Divya Online</div>
+          <span className="eyebrow-label">Consult Dr. Divya Online</span>
           <h1>Book Your Consultation</h1>
           <p>Pick a slot that works for you &mdash; takes less than 2 minutes.</p>
         </div>
@@ -221,38 +236,85 @@ export default function BookingWizard() {
           <div className="panel step-panel" id="step-2">
             <h2>Pick date &amp; time</h2>
             <div className="sub">All times shown are IST.</div>
-            <div className="date-scroll">
-              {upcomingDates.map((d) => {
-                const dStr = d.toDateString();
-                return (
-                  <div
-                    key={dStr}
-                    className={'date-pill' + (date === dStr ? ' selected' : '')}
-                    onClick={() => {
-                      setDate(dStr);
-                      setTime(null);
-                    }}
+            <div className="booking-schedule">
+              <div className="booking-calendar" role="group" aria-label="Select a consultation date">
+                <div className="calendar-header">
+                  <button
+                    type="button"
+                    className="calendar-nav"
+                    aria-label="Previous month"
+                    disabled={firstDay <= currentMonth}
+                    onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}
                   >
-                    <div className="d">{DAYS[d.getDay()]}</div>
-                    <div className="n">{d.getDate()}</div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="slot-grid">
-              {!date && <div className="hint">Select a date to see available slots.</div>}
-              {date &&
-                slots.map((s) => (
-                  <div
-                    key={s.time}
-                    className={
-                      'slot' + (s.unavailable ? ' unavailable' : '') + (time === s.time ? ' selected' : '')
-                    }
-                    onClick={() => !s.unavailable && setTime(s.time)}
+                    <span aria-hidden="true">&lsaquo;</span>
+                  </button>
+                  <h3 aria-live="polite">{MONTH_LABEL.format(firstDay)}</h3>
+                  <button
+                    type="button"
+                    className="calendar-nav"
+                    aria-label="Next month"
+                    onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}
                   >
-                    {s.time}
-                  </div>
-                ))}
+                    <span aria-hidden="true">&rsaquo;</span>
+                  </button>
+                </div>
+                <div className="calendar-grid">
+                  {DAYS.map((day) => <span key={day} className="calendar-weekday">{day}</span>)}
+                  {Array.from({ length: firstDay.getUTCDay() }, (_, index) => <span key={`blank-${index}`} />)}
+                  {Array.from({ length: daysInMonth }, (_, index) => {
+                    const day = new Date(Date.UTC(year, monthIndex, index + 1));
+                    return (
+                      <button
+                        key={day.toISOString()}
+                        type="button"
+                        className="calendar-day"
+                        aria-label={DATE_LABEL.format(day)}
+                        aria-current={day.getTime() === clock.day.getTime() ? 'date' : undefined}
+                        aria-pressed={day.getTime() === date?.getTime()}
+                        disabled={day < clock.day}
+                        onClick={() => {
+                          if (day.getTime() === date?.getTime()) return;
+                          setDate(day);
+                          setTime(null);
+                          setError(2, null);
+                        }}
+                      >
+                        {index + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="booking-times">
+                <h3>Time slots</h3>
+                {!date && <p className="hint">Select a date to see available slots.</p>}
+                {date && (
+                  <>
+                    <p className="hint">{DATE_LABEL.format(date)}</p>
+                    <div className="slot-grid">
+                      {slots.map((slot) => {
+                        const minutes = getSlotMinutes(slot.time);
+                        const disabled = slot.unavailable || minutes === null || hasBookingSlotPassed(date, minutes, clock);
+                        return (
+                          <button
+                            key={slot.time}
+                            type="button"
+                            className="slot"
+                            disabled={disabled}
+                            aria-pressed={!disabled && time === slot.time}
+                            onClick={() => {
+                              setTime(slot.time);
+                              setError(2, null);
+                            }}
+                          >
+                            {slot.time}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
             {errors[2] && <div className="error" style={{ display: 'block' }}>{errors[2]}</div>}
           </div>
@@ -322,7 +384,7 @@ export default function BookingWizard() {
               </div>
               <div className="summary-row">
                 <span className="label">Date &amp; Time</span>
-                <span>{date}, {time}</span>
+                <span>{dateLabel}, {time}</span>
               </div>
               <div className="summary-row">
                 <span className="label">Patient</span>

@@ -1,137 +1,69 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
-import { getPublishedHealthTips } from '@/lib/getHealthTips';
-
-export const metadata: Metadata = {
-  title: "Blog & Health Insights | Dr. Divya Singh",
-  description: "Read the latest insights and articles on women's health by Dr. Divya Singh.",
-  openGraph: {
-    title: "Blog & Health Insights | Dr. Divya Singh",
-    description: "Read the latest insights and articles on women's health by Dr. Divya Singh.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Blog & Health Insights | Dr. Divya Singh",
-    description: "Read the latest insights and articles on women's health by Dr. Divya Singh.",
-  }
-};
-
 import Script from 'next/script';
+import type { Metadata } from 'next';
+import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
+import BlogCard from '@/components/BlogCard';
+import { BLOG_PAGE_SIZE, getBlogArticles } from '@/lib/blogArticles';
+import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME, pageMetadata } from '@/lib/seo';
 
-export default async function Page() {
-  const healthTips = await getPublishedHealthTips();
+type BlogPageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+async function resolveBlogPage({ searchParams }: BlogPageProps) {
+  const [{ page }, articles] = await Promise.all([searchParams, getBlogArticles()]);
+  const totalPages = Math.max(1, Math.ceil(articles.length / BLOG_PAGE_SIZE));
+  const requestedPage = typeof page === 'string' && /^[1-9]\d*$/.test(page) ? Number(page) : 1;
+  const currentPage = Number.isSafeInteger(requestedPage) ? Math.min(requestedPage, totalPages) : 1;
+  const offset = (currentPage - 1) * BLOG_PAGE_SIZE;
+  return { articles: articles.slice(offset, offset + BLOG_PAGE_SIZE), currentPage, totalPages };
+}
+
+export async function generateMetadata(props: BlogPageProps): Promise<Metadata> {
+  const { currentPage, articles } = await resolveBlogPage(props);
+  return pageMetadata({
+    title: currentPage === 1 ? BLOG_TITLE : `Blog & Health Insights – Page ${currentPage} | ${SITE_NAME}`,
+    description: currentPage === 1 ? BLOG_DESCRIPTION : `Explore more articles from ${SITE_NAME}, including ${articles[0].title}.`,
+    path: currentPage === 1 ? '/blog' : `/blog?page=${currentPage}`,
+  });
+}
+
+export default async function Page(props: BlogPageProps) {
+  const { articles, currentPage, totalPages } = await resolveBlogPage(props);
 
   return (
     <>
-      <section className="blog-section" id="blog" style={{ paddingTop: '160px' }}>
+      <section className="blog-section blog-page" id="blog" aria-labelledby="blog-title">
         <div className="container">
-          <div className="section-title text-center reveal-up">
+          <div className="section-title text-center blog-page-header">
             <span className="eyebrow-label">Health &amp; Wellness</span>
-            <h2>Health Tips &amp; Insights</h2>
+            <h1 id="blog-title">Health Tips &amp; Insights</h1>
             <div className="divider"></div>
-            <p>Expert guidance on PCOS, pregnancy care, fertility and women's wellness — by Dr. Divya Singh.</p>
+            <p>Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic.</p>
           </div>
 
           <div className="blog-grid">
-
-            {healthTips.length === 0 && (
-              <p className="text-center" style={{ gridColumn: '1 / -1' }}>New articles are on the way — check back soon.</p>
-            )}
-
-            {healthTips.map((tip, i) => (
-              <Link
-                key={tip._id}
-                href={`/blog/${tip.slug}`}
-                className="blog-card reveal-up"
-                style={{ '--delay': `${0.1 * ((i % 3) + 1)}s` } as React.CSSProperties}
-              >
-                <div className="blog-card-img">
-                  <Image
-                    src={tip.coverImage}
-                    width={800}
-                    height={800}
-                    style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
-                    alt={tip.title}
-                  />
-                  <span className="blog-card-tag">{tip.tag}</span>
-                </div>
-                <div className="blog-card-body">
-                  <span className="blog-card-date">
-                    <i className="far fa-calendar-alt"></i>{' '}
-                    {new Date(tip.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                    &nbsp;·&nbsp; {tip.readMins} min read
-                  </span>
-                  <h3>{tip.title}</h3>
-                  <p>{tip.excerpt}</p>
-                  <span className="blog-card-link">Read Article <i className="fas fa-arrow-right"></i></span>
-                </div>
-              </Link>
+            {articles.map((article) => (
+              <BlogCard key={article.slug} article={article} heading="h2" />
             ))}
+          </div>
 
-          </div>{/*  */}
-
-
+          {totalPages > 1 && (
+            <nav className="blog-pagination" aria-label="Article pages">
+              {currentPage > 1 && <Link className="btn-outline" href={currentPage === 2 ? '/blog' : `/blog?page=${currentPage - 1}`} rel="prev">Previous</Link>}
+              <span>Page {currentPage} of {totalPages}</span>
+              {currentPage < totalPages && <Link className="btn-outline" href={`/blog?page=${currentPage + 1}`} rel="next">Next</Link>}
+            </nav>
+          )}
         </div>
       </section>
 
 
 
       {/*  */}
-      <section className="cta-section" id="contact">
-        <div className="cta-bg-overlay"></div>
-        <div className="container cta-container">
-          <div className="cta-content reveal-up">
-            <span className="eyebrow-label light">Get In Touch</span>
-            <h2>Ready to Take Charge<br />of Your Health?</h2>
-            <p>Book a private, expert online consultation with Dr. Divya Singh today. Simple, secure, and from the
-              comfort of your home.</p>
-            <div className="cta-buttons">
-              <a href="tel:+91XXXXXXXXXX" className="btn-white"><i className="fas fa-phone-volume"></i> Call Now</a>
-              <a href="https://wa.me/91XXXXXXXXXX" className="btn-white-outline"><i className="fab fa-whatsapp"></i>
-                WhatsApp</a>
-            </div>
-          </div>
-          <div className="contact-card reveal-right">
-            <h3>Clinic Details</h3>
-            <div className="contact-info-row">
-              <i className="fas fa-hospital-alt"></i>
-              <div>
-                <strong>Hospital</strong>
-                <p><a href="https://sudhasurgicalhospital.com" target="_blank" rel="noopener noreferrer"
-                  style={{ "color": "inherit", "textDecoration": "underline" } as React.CSSProperties}>Sudha Surgical Multispeciality
-                  Hospital, Varanasi</a></p>
-              </div>
-            </div>
-            <div className="contact-info-row">
-              <i className="fas fa-phone"></i>
-              <div>
-                <strong>Phone</strong>
-                <p>+91 XXXXX XXXXX</p>
-              </div>
-            </div>
-            <div className="contact-info-row">
-              <i className="fas fa-envelope"></i>
-              <div>
-                <strong>Email</strong>
-                <p>contact@drdivyasingh.com</p>
-              </div>
-            </div>
-            <div className="contact-socials">
-              <Link href="#"><i className="fab fa-facebook-f"></i></Link>
-              <Link href="#"><i className="fab fa-instagram"></i></Link>
-              <Link href="#"><i className="fab fa-youtube"></i></Link>
-              <Link href="#"><i className="fab fa-linkedin-in"></i></Link>
-            </div>
-          </div>
-        </div>
-      </section>
 
 
 
       {/*  */}
-      <a href="https://wa.me/91XXXXXXXXXX" className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
+      <a href={CLINIC_WHATSAPP_URL} className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp">
         <i className="fab fa-whatsapp"></i>
       </a>

@@ -1,56 +1,26 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { getIndexableBlogArticles } from '@/lib/blogArticles';
+import { articlePath, isoDate, publicUrl, siteIndexable } from '@/lib/seo';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://drdivyasingh.com'; // Replace with actual domain
-  
-  return [
-    {
-      url: `${baseUrl}/`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/book-online`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/campaign`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/refund`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-  ];
+export const dynamic = 'force-dynamic';
+
+const publicPaths = ['/', '/book-online', '/blog', '/campaign', '/privacy', '/refund', '/terms'];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!siteIndexable) return [];
+
+  const entries: MetadataRoute.Sitemap = [];
+  for (const path of publicPaths) {
+    const url = publicUrl(path);
+    if (url) entries.push({ url });
+  }
+
+  const articles = await getIndexableBlogArticles();
+  for (const article of articles) {
+    const url = publicUrl(articlePath(article.slug));
+    const lastModified = isoDate(article.updatedAt ?? article.publishedAt);
+    if (url) entries.push({ url, lastModified });
+  }
+
+  return entries;
 }

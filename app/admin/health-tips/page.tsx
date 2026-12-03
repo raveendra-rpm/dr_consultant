@@ -8,9 +8,9 @@ type HealthTip = {
   title: string;
   slug: string;
   tag: string;
-  readMins: number;
+  readMins?: number;
   published: boolean;
-  createdAt: string;
+  createdAt?: string;
 };
 
 const TAG_COLORS: Record<string, string> = {
@@ -70,11 +70,11 @@ export default function HealthTipsPage() {
   const draftCount = tips.filter((t) => !t.published).length;
 
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Header */}
       <div className="mb-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Health Tips & Insights</h1>
+          <h1 className="text-2xl font-bold text-slate-800">Blog</h1>
           <p className="mt-0.5 text-sm text-slate-500">Manage blog articles visible on the public website</p>
         </div>
         <Link
@@ -86,19 +86,19 @@ export default function HealthTipsPage() {
       </div>
 
       {/* Stats */}
-      <div className="mb-7 grid grid-cols-3 gap-4">
+      <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-4">
         {[
-          { label: 'Total',     value: tips.length,     icon: '📚', color: 'text-slate-700' },
-          { label: 'Published', value: publishedCount,  icon: '🌐', color: 'text-emerald-600' },
-          { label: 'Drafts',    value: draftCount,      icon: '✏️',  color: 'text-amber-600' },
+          { label: 'Total', value: tips.length, icon: 'fa-file-lines', color: 'text-rose-700' },
+          { label: 'Published', value: publishedCount, icon: 'fa-globe', color: 'text-emerald-600' },
+          { label: 'Drafts', value: draftCount, icon: 'fa-pen', color: 'text-amber-600' },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div key={s.label} className="admin-stat-card rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{s.label}</p>
                 <p className={`mt-1 text-3xl font-bold ${s.color}`}>{s.value}</p>
               </div>
-              <span className="text-2xl">{s.icon}</span>
+              <span className={`admin-stat-icon admin-stat-icon--hide-small ${s.color}`} aria-hidden="true"><i className={`fas ${s.icon}`} /></span>
             </div>
           </div>
         ))}
@@ -163,7 +163,7 @@ export default function HealthTipsPage() {
           {filtered.map((t) => (
             <div
               key={t._id}
-              className={`group flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:border-rose-100 hover:shadow-md sm:flex-row sm:items-center ${
+              className={`group flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:border-rose-100 hover:shadow-md lg:flex-row lg:items-center ${
                 busyId === t._id ? 'opacity-50' : ''
               }`}
             >
@@ -185,7 +185,7 @@ export default function HealthTipsPage() {
 
               {/* Read time */}
               <div className="flex shrink-0 items-center gap-1 text-xs text-slate-400">
-                <span>⏱</span> {t.readMins} min
+                {t.readMins && <><span>⏱</span> {t.readMins} min</>}
               </div>
 
               {/* Published badge */}
@@ -208,7 +208,7 @@ export default function HealthTipsPage() {
 
               {/* Date */}
               <p className="shrink-0 text-xs text-slate-400">
-                {new Date(t.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                {t.createdAt && new Date(t.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </p>
 
               {/* Actions */}

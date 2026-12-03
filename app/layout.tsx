@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Poppins } from 'next/font/google';
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, siteIndexable, siteUrl } from '@/lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -16,8 +17,11 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Dr. Divya Singh | Obstetrician & Gynaecologist',
-  description: 'Dr. Divya Singh is a highly experienced Obstetrician, Gynaecologist, and Fertility Specialist in Varanasi.',
+  metadataBase: siteUrl,
+  title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
+  description: HOME_DESCRIPTION,
+  robots: { index: siteIndexable, follow: siteIndexable },
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default function RootLayout({

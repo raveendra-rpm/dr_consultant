@@ -36,15 +36,13 @@ const CONSULT_CONFIG: Record<string, { label: string; bg: string; text: string }
 
 function StatCard({ label, value, icon, color }: { label: string; value: number; icon: string; color: string }) {
   return (
-    <div className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-sm`}>
+    <div className="admin-stat-card rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</p>
           <p className={`mt-1 text-3xl font-bold ${color}`}>{value}</p>
         </div>
-        <div className={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${color.replace('text-', 'bg-').replace('-700', '-50').replace('-600', '-50')}`}>
-          {icon}
-        </div>
+        <span className={`admin-stat-icon ${color}`} aria-hidden="true"><i className={`fas ${icon}`} /></span>
       </div>
     </div>
   );
@@ -118,7 +116,7 @@ export default function BookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div>
       {/* Header */}
       <div className="mb-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -137,10 +135,10 @@ export default function BookingsPage() {
 
       {/* Stats */}
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Total" value={stats.total} icon="📋" color="text-slate-700" />
-        <StatCard label="Pending" value={stats.pending} icon="⏳" color="text-amber-600" />
-        <StatCard label="Confirmed" value={stats.confirmed} icon="✅" color="text-emerald-600" />
-        <StatCard label="Completed" value={stats.completed} icon="🎉" color="text-blue-600" />
+        <StatCard label="Total" value={stats.total} icon="fa-clipboard-list" color="text-rose-700" />
+        <StatCard label="Pending" value={stats.pending} icon="fa-clock" color="text-amber-600" />
+        <StatCard label="Confirmed" value={stats.confirmed} icon="fa-calendar-check" color="text-emerald-600" />
+        <StatCard label="Completed" value={stats.completed} icon="fa-circle-check" color="text-slate-700" />
       </div>
 
       {/* Filter Bar */}
@@ -200,9 +198,9 @@ export default function BookingsPage() {
                 className={`overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all ${isBusy ? 'opacity-60' : ''}`}
               >
                 {/* Row */}
-                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-0">
+                <div className="admin-booking-row p-4">
                   {/* Patient Info */}
-                  <div className="flex flex-1 items-center gap-4">
+                  <div className="admin-booking-patient flex items-center gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-rose-400 to-pink-500 text-lg font-bold text-white shadow">
                       {b.patientName.charAt(0).toUpperCase()}
                     </div>
@@ -215,7 +213,7 @@ export default function BookingsPage() {
                   </div>
 
                   {/* Consult type */}
-                  <div className="flex items-center gap-3 sm:w-40">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cc.bg} ${cc.text}`}>
                       {cc.label}
                     </span>
@@ -226,17 +224,18 @@ export default function BookingsPage() {
                   </div>
 
                   {/* Date */}
-                  <div className="sm:w-40">
+                  <div>
                     <p className="text-xs font-medium text-slate-700">{b.date}</p>
                     <p className="text-xs text-slate-400">{b.timeSlot}</p>
                   </div>
 
                   {/* Status dropdown */}
-                  <div className="sm:w-36">
-                    <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${sc.bg} ${sc.text}`}>
+                  <div>
+                    <div className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${sc.bg} ${sc.text}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
                       <select
                         value={b.status}
+                        aria-label="Booking status"
                         disabled={isBusy}
                         onChange={(e) => updateStatus(b._id, e.target.value as Booking['status'])}
                         className={`cursor-pointer bg-transparent font-semibold outline-none ${sc.text}`}
@@ -249,7 +248,7 @@ export default function BookingsPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 sm:ml-4">
+                  <div className="admin-booking-actions flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : b._id)}
                       className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
@@ -277,7 +276,7 @@ export default function BookingsPage() {
                       {b.email && (
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Email</p>
-                          <p className="mt-1 text-slate-700">{b.email}</p>
+                        <p className="mt-1 break-all text-slate-700">{b.email}</p>
                         </div>
                       )}
                       <div>
@@ -286,7 +285,7 @@ export default function BookingsPage() {
                       </div>
                       <div className="sm:col-span-2 lg:col-span-3">
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Reason for Consultation</p>
-                        <p className="mt-1 text-slate-700">{b.reason}</p>
+                        <p className="mt-1 break-words whitespace-pre-wrap text-slate-700">{b.reason}</p>
                       </div>
                     </div>
                   </div>

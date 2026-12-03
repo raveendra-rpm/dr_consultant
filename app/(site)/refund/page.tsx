@@ -1,19 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
+import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund Policy | Dr. Divya Singh",
   description: "Refund and cancellation policy for online consultations.",
-  openGraph: {
-    title: "Refund Policy | Dr. Divya Singh",
-    description: "Refund and cancellation policy for online consultations.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Refund Policy | Dr. Divya Singh",
-    description: "Refund and cancellation policy for online consultations.",
-  }
-};
+  path: '/refund',
+});
 
 import Script from 'next/script';
 
@@ -55,7 +48,7 @@ export default function Page() {
     
 
     {/*  */}
-    <a href="https://wa.me/91XXXXXXXXXX" className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
+    <a href={CLINIC_WHATSAPP_URL} className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp">
         <i className="fab fa-whatsapp"></i>
     </a>

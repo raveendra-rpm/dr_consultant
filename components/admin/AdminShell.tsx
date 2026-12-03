@@ -4,14 +4,18 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 const navItems = [
-  { href: '/admin/bookings', label: 'Bookings', icon: '🗓️' },
-  { href: '/admin/health-tips', label: 'Health Tips', icon: '📝' },
+  { href: '/admin/bookings', label: 'Bookings', icon: 'fas fa-calendar-check' },
+  { href: '/admin/health-tips', label: 'Blog', icon: 'fas fa-file-lines' },
+  { href: '/admin/instagram', label: 'Instagram', icon: 'fab fa-instagram' },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isLoginPage = pathname === '/admin/login';
+  const isEditorialPage =
+    pathname === '/admin/health-tips/new' ||
+    /^\/admin\/health-tips\/[^/]+\/edit$/.test(pathname ?? '');
 
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -23,69 +27,44 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     return <div className="min-h-screen bg-slate-50">{children}</div>;
   }
 
-  return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Fixed Sidebar */}
-      <aside className="fixed left-0 top-0 flex h-screen w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900 z-40">
-        {/* Logo */}
-        <div className="flex items-center gap-3 border-b border-slate-700/60 px-6 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-base font-bold text-white shadow">
-            Dr
-          </div>
-          <div>
-            <p className="text-sm font-bold text-white">Dr. Divya Admin</p>
-            <p className="text-xs text-slate-400">Control Panel</p>
-          </div>
-        </div>
+  if (isEditorialPage) {
+    return <div className="admin-editorial-shell min-h-screen">{children}</div>;
+  }
 
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-5">
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-            Management
-          </p>
-          <div className="flex flex-col gap-1">
-            {navItems.map((item) => {
-              const active = pathname?.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${active
-                    ? 'bg-rose-600 text-white shadow-md shadow-rose-900/40'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                    }`}
-                >
-                  <span className="text-base">{item.icon}</span>
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
+  return (
+    <div className="admin-dashboard">
+      <aside className="admin-sidebar">
+        <Link href="/admin/bookings" className="admin-brand">
+          <span className="admin-brand-mark" aria-hidden="true">DS</span>
+          <span>Dr. Divya Singh<small>Admin Panel</small></span>
+        </Link>
+
+        <nav className="admin-navigation" aria-label="Admin navigation">
+          {navItems.map(({ href, label, icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="admin-sidebar-link"
+              aria-current={pathname === href || pathname?.startsWith(`${href}/`) ? 'page' : undefined}
+            >
+              <i className={icon} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Footer */}
-        <div className="border-t border-slate-700/60 p-4">
-          <Link
-            href="/"
-            target="_blank"
-            className="mb-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-800 hover:text-white"
-          >
-            <span>🌐</span> View Website
+        <div className="admin-sidebar-actions">
+          <Link href="/" target="_blank" rel="noopener noreferrer" className="admin-sidebar-link">
+            <i className="fas fa-arrow-up-right-from-square" aria-hidden="true" /> View Website
           </Link>
-          <button
-            onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition hover:bg-red-900/40 hover:text-red-400"
-          >
-            <span>🚪</span> Logout
+          <button type="button" onClick={handleLogout} className="admin-sidebar-link">
+            <i className="fas fa-arrow-right-from-bracket" aria-hidden="true" /> Logout
           </button>
         </div>
       </aside>
 
-      {/* Main content — offset by sidebar width */}
-      <main className="ml-64 min-w-0 flex-1 overflow-x-hidden">
-        <div className="mx-auto max-w-5xl p-6 md:p-8">
-          {children}
-        </div>
+      <main className="admin-main">
+        <div className="admin-main-content">{children}</div>
       </main>
     </div>
   );

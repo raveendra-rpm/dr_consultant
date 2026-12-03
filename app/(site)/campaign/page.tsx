@@ -1,21 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Special Campaign | Dr. Divya Singh",
   description: "Special health campaign by Dr. Divya Singh.",
-  openGraph: {
-    title: "Special Campaign | Dr. Divya Singh",
-    description: "Special health campaign by Dr. Divya Singh.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Special Campaign | Dr. Divya Singh",
-    description: "Special health campaign by Dr. Divya Singh.",
-  }
-};
+  path: '/campaign',
+});
 
 import Script from 'next/script';
 

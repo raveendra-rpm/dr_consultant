@@ -1,14 +1,17 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { publicUrl, siteIndexable } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://drdivyasingh.com'; // Replace with actual domain
-  
+  if (!siteIndexable) return { rules: { userAgent: '*', disallow: '/' } };
+
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/login/forgot-password'], // Example disallow
+      disallow: ['/admin/', '/api/'],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: publicUrl('/sitemap.xml'),
   };
 }

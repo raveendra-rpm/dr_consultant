@@ -1,19 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
+import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy | Dr. Divya Singh",
   description: "Privacy policy and data protection for Dr. Divya Singh's clinic.",
-  openGraph: {
-    title: "Privacy Policy | Dr. Divya Singh",
-    description: "Privacy policy and data protection for Dr. Divya Singh's clinic.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: "Privacy Policy | Dr. Divya Singh",
-    description: "Privacy policy and data protection for Dr. Divya Singh's clinic.",
-  }
-};
+  path: '/privacy',
+});
 
 import Script from 'next/script';
 
@@ -58,7 +51,7 @@ export default function Page() {
     
 
     {/*  */}
-    <a href="https://wa.me/91XXXXXXXXXX" className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
+    <a href={CLINIC_WHATSAPP_URL} className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp">
         <i className="fab fa-whatsapp"></i>
     </a>

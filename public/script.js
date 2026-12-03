@@ -43,7 +43,7 @@ window.initDrDivyaScripts = function() {
   counters.forEach(c => counterObserver.observe(c));
 
   // FAQ Accordion
-  const faqItems = document.querySelectorAll('.faq-item');
+  const faqItems = document.querySelectorAll('.faq-item:not(details)');
   faqItems.forEach(item => {
     const question = item.querySelector('.faq-question');
     if (question && !item.hasAttribute('data-faq-initialized')) {
