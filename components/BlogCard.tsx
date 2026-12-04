@@ -16,6 +16,7 @@ export function BlogArticleDate({ article }: { article: BlogCardArticle }) {
 
   return (
     <p className="blog-card-date">
+      {articleDate && <i className="far fa-calendar-alt" aria-hidden="true" />}
       {articleDate && <time dateTime={new Date(articleDate).toISOString()}>{articleDateFormat.format(new Date(articleDate))}</time>}
       {articleDate && article.readMins ? ' · ' : null}
       {article.readMins ? `${article.readMins} min read` : null}
@@ -34,7 +35,8 @@ export default function BlogCard({ article, heading: Heading = 'h3' }: { article
             src={article.coverImage}
             fill
             sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 350px"
-            alt=""
+            alt={article.title}
+            unoptimized={article.coverImage.startsWith('/images/uploads/')}
           />
         ) : (
           <div className="blog-guide-cover" data-topic={article.tag} aria-hidden="true">

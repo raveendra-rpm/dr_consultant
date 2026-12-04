@@ -23,9 +23,12 @@ export type BlogCardArticle = Pick<BlogArticle,
 const clinicGuides: BlogArticle[] = [
   {
     slug: 'first-trimester-pregnancy-care',
-    title: 'First-Trimester Pregnancy Care',
+    title: 'Essential Diet Tips for a Healthy First Trimester',
     tag: 'Pregnancy',
-    excerpt: 'What you can discuss at a first-trimester consultation, from nutrition questions to reviewing previous reports.',
+    coverImage: '/images/reel1.jpg',
+    readMins: 5,
+    publishedAt: '2026-07-10T00:00:00.000Z',
+    excerpt: 'Discover the superfoods and vital nutrients needed during the crucial first three months of pregnancy.',
     content: [
       'In a first-trimester consultation with Dr. Divya Singh, you can discuss your pregnancy history, questions about food and nutrition, and any reports you would like her to review.',
       'You can bring a list of your questions and share any previous scan reports or prescriptions. If you are booking online, the clinic accepts reports through WhatsApp before the appointment.',
@@ -33,9 +36,12 @@ const clinicGuides: BlogArticle[] = [
   },
   {
     slug: 'pcos-care-consultation',
-    title: 'PCOS Care: What to Discuss at Your Consultation',
+    title: 'Managing PCOS: Lifestyle Changes That Actually Work',
     tag: 'PCOS',
-    excerpt: 'Prepare for a PCOS consultation with questions about symptoms, lifestyle, and fertility concerns.',
+    coverImage: '/images/reel2.jpg',
+    readMins: 4,
+    publishedAt: '2026-06-24T00:00:00.000Z',
+    excerpt: 'Learn how diet, stress management and exercise help control PCOS symptoms effectively.',
     content: [
       'A PCOS consultation is an opportunity to talk through your symptoms, cycle history, and the questions that matter most to you. You can also discuss the role of lifestyle and any fertility concerns with Dr. Divya Singh.',
       'If you have previous prescriptions, ultrasound scans, or other reports, you can share them before your online appointment so the doctor can review them.',
@@ -43,9 +49,12 @@ const clinicGuides: BlogArticle[] = [
   },
   {
     slug: 'menopause-care-consultation',
-    title: 'Menopause Care: Preparing for Your Consultation',
+    title: "5 Signs You Shouldn't Ignore During Menopause",
     tag: 'Wellness',
-    excerpt: 'What to bring up with Dr. Divya Singh about changes you have noticed and questions about menopause.',
+    coverImage: '/images/reel5.jpg',
+    readMins: 4,
+    publishedAt: '2026-06-15T00:00:00.000Z',
+    excerpt: "Understanding what's normal during the transition and when to consult a specialist.",
     content: [
       'You can discuss changes you have noticed during the menopausal transition and how they affect your day-to-day life. The appointment is also a place to ask about questions you have about your care.',
       'If you already have a list of symptoms, questions, or previous reports, you can bring them to the appointment. Online consultations are available in Hindi and English.',
