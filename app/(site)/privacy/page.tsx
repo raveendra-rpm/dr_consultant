@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
-import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
+import { CLINIC_PHONE, CLINIC_TEL, CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy | Dr. Divya Singh",
@@ -43,8 +43,8 @@ export default function Page() {
 
             <h2>5. Contact Us</h2>
             <p>If you have any questions about this Privacy Policy or how your data is handled, please contact us at:</p>
-            <p><strong>Email:</strong> contact@drdivyasingh.com<br />
-            <strong>Phone:</strong> +91 XXXXX XXXXX</p>
+            <p><strong>Email:</strong> <a href="mailto:divyaksinghds@gmail.com">divyaksinghds@gmail.com</a><br />
+            <strong>Phone:</strong> <a href={CLINIC_TEL}>{CLINIC_PHONE}</a></p>
         </div>
     </section>
 

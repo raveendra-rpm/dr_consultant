@@ -1077,7 +1077,8 @@ ul {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-areas:
         "pregnancy pregnancy pregnancy pregnancy adolescent adolescent adolescent intro intro intro intro intro"
-        "endoscopy endoscopy endoscopy endoscopy endoscopy hormonal hormonal hormonal hormonal hormonal hormonal hormonal";
+        "endoscopy endoscopy endoscopy endoscopy endoscopy endoscopy hormonal hormonal hormonal hormonal hormonal hormonal"
+        "fertility fertility fertility fertility fertility fertility postpartum postpartum postpartum postpartum postpartum postpartum";
     gap: clamp(12px, 1.5vw, 20px);
     max-width: 1200px;
     margin-inline: auto;
@@ -1118,9 +1119,79 @@ ul {
     padding: clamp(18px, 2.25vw, 30px);
     border: 1px solid rgba(74, 26, 69, 0.26);
     border-radius: 24px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease;
+    will-change: transform, opacity;
+}
+
+.expertise-reveal-intro {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-reveal-intro.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.expertise-card.expertise-reveal {
+    opacity: 0;
+    transform: translateY(36px) scale(0.965);
+}
+
+.expertise-card.expertise-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.expertise-card.is-visible:hover,
+.expertise-card.is-visible:focus-visible,
+.expertise-card.is-visible.is-touched,
+.expertise-card.is-visible:active {
+    transform: translateY(-8px) scale(1.016);
+    box-shadow: 0 22px 44px rgba(74, 26, 69, 0.16);
+    border-color: rgba(126, 56, 120, 0.48);
+    outline: none;
+}
+
+.expertise-card:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.expertise-shine {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 22%,
+        rgba(255, 255, 255, 0.36) 48%,
+        transparent 72%
+    );
+    transform: translateX(-135%) skewX(-16deg);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-card.is-visible:hover .expertise-shine,
+.expertise-card.is-visible:focus-visible .expertise-shine,
+.expertise-card.is-visible.is-touched .expertise-shine,
+.expertise-card.is-visible:active .expertise-shine {
+    transform: translateX(135%) skewX(-16deg);
 }
 
 .expertise-icon {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     flex: none;
@@ -1131,11 +1202,37 @@ ul {
     background: rgba(255, 255, 255, 0.7);
     color: var(--primary-dark);
     font-size: 1.1rem;
+    transition:
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.35s ease,
+        color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.expertise-card.is-visible:hover .expertise-icon,
+.expertise-card.is-visible:focus-visible .expertise-icon,
+.expertise-card.is-visible.is-touched .expertise-icon,
+.expertise-card.is-visible:active .expertise-icon {
+    transform: scale(1.14) rotate(-8deg);
+    background: var(--primary);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 18px rgba(126, 56, 120, 0.3);
 }
 
 .expertise-copy {
+    position: relative;
+    z-index: 1;
     max-width: min(100%, 34ch);
     overflow-wrap: anywhere;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-card.is-visible:hover .expertise-copy,
+.expertise-card.is-visible:focus-visible .expertise-copy,
+.expertise-card.is-visible.is-touched .expertise-copy,
+.expertise-card.is-visible:active .expertise-copy {
+    transform: translateY(-3px);
 }
 
 .expertise-card h3 {
@@ -1208,6 +1305,45 @@ ul {
     z-index: -2;
     object-fit: cover;
     object-position: 50% 34%;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-card--adolescent.is-visible:hover .expertise-portrait,
+.expertise-card--adolescent.is-visible:focus-visible .expertise-portrait,
+.expertise-card--adolescent.is-visible.is-touched .expertise-portrait,
+.expertise-card--adolescent.is-visible:active .expertise-portrait {
+    transform: scale(1.08);
+}
+
+.expertise-card--endoscopy::before,
+.expertise-card--hormonal::before,
+.expertise-card--fertility::before,
+.expertise-card--postpartum::before {
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-card--endoscopy.is-visible:hover::before,
+.expertise-card--endoscopy.is-visible.is-touched::before,
+.expertise-card--endoscopy.is-visible:active::before {
+    transform: rotate(-10deg) scale(1.1);
+}
+
+.expertise-card--hormonal.is-visible:hover::before,
+.expertise-card--hormonal.is-visible.is-touched::before,
+.expertise-card--hormonal.is-visible:active::before {
+    transform: rotate(-12deg) scale(1.12);
+}
+
+.expertise-card--fertility.is-visible:hover::before,
+.expertise-card--fertility.is-visible.is-touched::before,
+.expertise-card--fertility.is-visible:active::before {
+    transform: scale(1.14);
+}
+
+.expertise-card--postpartum.is-visible:hover::before,
+.expertise-card--postpartum.is-visible.is-touched::before,
+.expertise-card--postpartum.is-visible:active::before {
+    transform: rotate(-6deg) scale(1.12);
 }
 
 .expertise-card--adolescent::after {
@@ -1244,13 +1380,83 @@ ul {
     color: inherit;
 }
 
+.expertise-card--endoscopy,
+.expertise-card--hormonal,
+.expertise-card--fertility,
+.expertise-card--postpartum {
+    min-height: 168px;
+    gap: 18px;
+    padding: clamp(16px, 2vw, 24px);
+}
+
+.expertise-card--endoscopy .expertise-copy,
+.expertise-card--hormonal .expertise-copy,
+.expertise-card--fertility .expertise-copy,
+.expertise-card--postpartum .expertise-copy {
+    max-width: min(100%, 44ch);
+}
+
+.expertise-card--fertility {
+    grid-area: fertility;
+    color: var(--primary-dark);
+    background: linear-gradient(140deg, #f3eaf7, #e6d4ee);
+}
+
+.expertise-card--fertility::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -48%;
+    right: -12%;
+    width: 58%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 18px rgba(255, 255, 255, 0.22),
+        0 0 0 38px rgba(255, 255, 255, 0.14);
+}
+
+.expertise-card--fertility .expertise-icon {
+    color: inherit;
+}
+
+.expertise-card--postpartum {
+    grid-area: postpartum;
+    color: #4a2d28;
+    background:
+        radial-gradient(ellipse at 92% 85%, #f2c8b8, transparent 58%),
+        linear-gradient(140deg, #fdf3e7, #f5dfd3);
+}
+
+.expertise-card--postpartum::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -8%;
+    bottom: -48%;
+    width: 52%;
+    aspect-ratio: 1;
+    border-radius: 52% 48% 60% 40% / 56% 44% 56% 44%;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), #e7b5a4);
+    box-shadow:
+        0 0 0 18px rgba(255, 255, 255, 0.28),
+        0 0 0 36px rgba(255, 255, 255, 0.16);
+    transform: rotate(-18deg);
+}
+
+.expertise-card--postpartum .expertise-icon {
+    color: inherit;
+}
+
 @media (max-width: 960px) {
     .expertise-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
             "intro intro"
-            "pregnancy endoscopy"
-            "adolescent hormonal";
+            "pregnancy adolescent"
+            "endoscopy hormonal"
+            "fertility postpartum";
     }
 
     .expertise-intro {
@@ -1272,9 +1478,11 @@ ul {
         grid-template-areas:
             "intro"
             "pregnancy"
-            "endoscopy"
             "adolescent"
-            "hormonal";
+            "endoscopy"
+            "hormonal"
+            "fertility"
+            "postpartum";
         padding: 16px;
     }
 
@@ -1289,6 +1497,25 @@ ul {
 
     .expertise-card--adolescent {
         min-height: 280px;
+    }
+
+    .expertise-card.is-visible:hover,
+    .expertise-card.is-visible.is-touched,
+    .expertise-card.is-visible:active {
+        transform: translateY(-6px) scale(1.012);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .expertise-reveal-intro,
+    .expertise-card.expertise-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .expertise-shine {
+        display: none;
     }
 }
 
@@ -2563,23 +2790,32 @@ ul {
 /* BOOK WIDGET SECTION  */
 /* ==================== */
 .book-section {
-    --w-cream: var(--bg-alt);
-    --w-card: var(--bg-main);
+    --w-cream: #fbf7fa;
+    --w-card: #ffffff;
     --w-rose: var(--primary);
     --w-rose-dark: var(--primary-dark);
-    --w-rose-light: color-mix(in srgb, var(--secondary) 48%, var(--bg-main));
+    --w-rose-light: color-mix(in srgb, var(--secondary) 46%, #ffffff);
     --w-sage: #5B8B67;
     --w-ink: var(--text-main);
     --w-muted: var(--text-light);
-    --w-border: color-mix(in srgb, var(--primary) 20%, var(--bg-main));
-    --w-radius: 16px;
+    --w-border: rgba(126, 56, 120, 0.16);
+    --w-radius: 18px;
 
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     font-family: var(--font-body);
-    background: var(--w-cream);
+    background:
+        radial-gradient(ellipse 75% 65% at 10% 10%, rgba(237, 201, 216, 0.34), transparent 60%),
+        radial-gradient(ellipse 65% 60% at 92% 90%, rgba(226, 190, 227, 0.32), transparent 58%),
+        linear-gradient(155deg, #ffffff 0%, #faf5f9 52%, #f5eef4 100%);
     color: var(--w-ink);
-    padding: 140px 16px 80px;
-    display: flex;
-    justify-content: center;
+    padding: clamp(72px, 8vw, 118px) clamp(14px, 4vw, 32px);
+    scroll-margin-top: 80px;
+}
+
+.navbar + .book-section {
+    padding-top: clamp(112px, 12vw, 152px);
 }
 
 .book-section * {
@@ -2595,38 +2831,357 @@ ul {
     color: inherit;
 }
 
+/* Decorative translucent rings (inspired by silky editorial card) */
+.book-bg-deco {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.book-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 14px solid rgba(126, 56, 120, 0.06);
+}
+
+.book-ring--tl {
+    width: 220px;
+    height: 220px;
+    top: -70px;
+    left: -60px;
+}
+
+.book-ring--tr {
+    width: 170px;
+    height: 170px;
+    top: 48px;
+    right: -36px;
+    border-width: 10px;
+    border-color: rgba(237, 201, 216, 0.45);
+    background: radial-gradient(circle, rgba(237, 201, 216, 0.28) 0%, transparent 70%);
+}
+
+.book-ring--bl {
+    width: 190px;
+    height: 190px;
+    bottom: -55px;
+    left: 6%;
+    border-width: 12px;
+    border-color: rgba(126, 56, 120, 0.07);
+}
+
+.book-ring--br {
+    width: 240px;
+    height: 240px;
+    bottom: -90px;
+    right: -60px;
+    border-color: rgba(126, 56, 120, 0.06);
+}
+
+/* Main two-column showcase + wizard container */
+.book-shell {
+    width: 100%;
+    max-width: 1220px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 52px);
+}
+
+/* Left Editorial Showcase */
+.book-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.book-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(126, 56, 120, 0.18);
+    color: var(--w-rose);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(74, 26, 69, 0.06);
+}
+
+.book-brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--w-rose);
+    box-shadow: 0 0 0 4px rgba(126, 56, 120, 0.18);
+}
+
+.book-showcase-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--w-rose-dark);
+}
+
+.book-title-light {
+    font-size: clamp(1.7rem, 2.8vw, 2.55rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--w-rose-dark);
+}
+
+.book-title-bold {
+    font-size: clamp(2.15rem, 3.6vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(125deg, var(--w-rose) 0%, #b14a8e 55%, var(--w-rose-dark) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Signature Gradient Pill + Stopwatch Duration Dial */
+.book-timer-banner {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px 14px 22px;
+    border-radius: 999px;
+    background: linear-gradient(120deg, var(--w-rose) 0%, #63245c 58%, var(--w-rose-dark) 100%);
+    color: #fff;
+    box-shadow: 0 16px 34px rgba(74, 26, 69, 0.22);
+}
+
+.book-timer-copy {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.94);
+    letter-spacing: 0.015em;
+}
+
+.book-timer-dial-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.book-stopwatch {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    margin-block: -16px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 8px 16px rgba(40, 12, 36, 0.28));
+}
+
+.book-stopwatch-crown {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 8px;
+    border-radius: 3px 3px 1px 1px;
+    background: var(--w-rose);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.book-stopwatch-lug {
+    position: absolute;
+    top: 2px;
+    width: 8px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--w-rose);
+}
+
+.book-stopwatch-lug--l {
+    left: 8px;
+    transform: rotate(-36deg);
+}
+
+.book-stopwatch-lug--r {
+    right: 8px;
+    transform: rotate(36deg);
+}
+
+.book-stopwatch-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.book-timer-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    padding-right: 6px;
+}
+
+.book-timer-readout strong {
+    font-family: var(--font-heading);
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #fff;
+}
+
+.book-timer-readout span {
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--secondary);
+    margin-top: 2px;
+}
+
+/* 2x2 Checkmark Highlights */
+.book-highlights {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+}
+
+.book-highlights li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.87rem;
+    font-weight: 500;
+    color: var(--w-ink);
+    line-height: 1.35;
+}
+
+.book-check-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--w-rose);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--w-rose);
+    font-size: 0.64rem;
+}
+
+/* 4 Circular Trust Icons */
+.book-pillars {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(126, 56, 120, 0.12);
+}
+
+.book-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.book-pillar-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, var(--w-rose) 0%, var(--w-rose-dark) 100%);
+    color: #fff;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 18px rgba(74, 26, 69, 0.18);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.book-pillar:hover .book-pillar-icon {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 12px 24px rgba(74, 26, 69, 0.26);
+}
+
+.book-pillar-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--w-rose-dark);
+    line-height: 1.25;
+}
+
+/* Right: Elevated Interactive Booking Card */
 .book-widget {
     width: 100%;
-    max-width: 1200px;
-    background: var(--w-card);
-    border-radius: 24px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--w-border);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-radius: 26px;
+    box-shadow:
+        0 24px 60px rgba(74, 26, 69, 0.11),
+        0 2px 8px rgba(74, 26, 69, 0.04);
+    border: 1px solid rgba(126, 56, 120, 0.16);
     overflow: hidden;
 }
 
 .book-widget .widget-header {
-    padding: 28px 32px 20px;
+    padding: 22px 28px 18px;
     border-bottom: 1px solid var(--w-border);
-    text-align: center;
+    background: linear-gradient(180deg, rgba(250, 241, 247, 0.75) 0%, #ffffff 100%);
 }
 
-.book-widget .widget-header .eyebrow-label {
-    margin-bottom: 10px;
+.book-widget .widget-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.book-widget .widget-header h1 {
-    font-size: clamp(1.625rem, 3.5vw, 2.5rem);
-    line-height: 1.15;
-    letter-spacing: -0.04em;
+.book-widget .widget-kicker {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--w-rose);
+    margin: 0 0 3px;
+}
+
+.book-widget .widget-header h3 {
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
     color: var(--w-rose-dark);
 }
 
-.book-widget .widget-header p {
-    color: var(--w-muted);
-    font-size: 14px;
-    margin-top: 6px;
-    max-width: none;
+.book-widget .widget-time-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--w-rose-light);
+    color: var(--w-rose-dark);
+    font-size: 0.74rem;
+    font-weight: 600;
 }
 
 /* Stepper */
@@ -2634,19 +3189,31 @@ ul {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 22px 32px 4px;
+    padding: 20px 28px 4px;
     position: relative;
 }
 
 .book-widget .stepper::before {
     content: "";
     position: absolute;
-    top: 33px;
+    top: 35px;
     left: 56px;
     right: 56px;
-    height: 0;
-    border-top: 2px dotted var(--w-border);
+    height: 2px;
+    background: rgba(126, 56, 120, 0.14);
+    border-radius: 2px;
     z-index: 0;
+}
+
+.book-widget .stepper-progress {
+    position: absolute;
+    top: 35px;
+    left: 56px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--w-rose), var(--w-rose-dark));
+    border-radius: 2px;
+    z-index: 0;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-widget .step-node {
@@ -2664,21 +3231,22 @@ ul {
     height: 32px;
     border-radius: 50%;
     background: var(--w-card);
-    border: 2px solid var(--w-border);
+    border: 2px solid rgba(126, 56, 120, 0.22);
     color: var(--w-muted);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
-    transition: all .25s ease;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-widget .step-node.active .step-circle {
-    background: var(--w-rose);
+    background: linear-gradient(135deg, var(--w-rose), var(--w-rose-dark));
     border-color: var(--w-rose);
     color: #fff;
-    transform: scale(1.08);
+    transform: scale(1.1);
+    box-shadow: 0 6px 14px rgba(126, 56, 120, 0.3);
 }
 
 .book-widget .step-node.done .step-circle {
@@ -2691,8 +3259,8 @@ ul {
     font-size: 11px;
     color: var(--w-muted);
     text-align: center;
-    max-width: 70px;
-    line-height: 1.3;
+    max-width: 72px;
+    line-height: 1.25;
 }
 
 .book-widget .step-node.active .step-label {
@@ -2702,35 +3270,48 @@ ul {
 
 .book-widget .progress-mobile {
     display: none;
-    padding: 6px 32px 0;
+    padding: 12px 24px 0;
 }
 
 .book-widget .progress-track {
-    height: 4px;
+    height: 5px;
     background: var(--w-rose-light);
-    border-radius: 4px;
+    border-radius: 999px;
     overflow: hidden;
 }
 
 .book-widget .progress-fill {
     height: 100%;
-    background: var(--w-rose);
-    transition: width .3s ease;
+    background: linear-gradient(90deg, var(--w-rose), var(--w-rose-dark));
+    transition: width 0.3s ease;
 }
 
 .book-widget .progress-text {
     font-size: 12px;
-    color: var(--w-muted);
+    font-weight: 600;
+    color: var(--w-rose-dark);
     margin-top: 6px;
 }
 
 .book-widget .panel {
-    padding: 28px 32px 8px;
-    min-height: 280px;
+    padding: 22px 28px 8px;
+    min-height: 270px;
+    animation: bookStepFade 0.28s ease;
+}
+
+@keyframes bookStepFade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .book-widget .panel h2 {
-    font-size: 19px;
+    font-size: 18px;
     color: var(--w-rose-dark);
     margin-bottom: 4px;
 }
@@ -2749,61 +3330,91 @@ ul {
 }
 
 .book-widget .consult-card {
-    border: 2px solid var(--w-border);
+    border: 1.5px solid var(--w-border);
     border-radius: var(--w-radius);
-    padding: 18px;
+    padding: 20px 18px;
     cursor: pointer;
-    transition: all .18s ease;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease, background 0.2s ease;
     position: relative;
-    background: #fff;
+    background: linear-gradient(180deg, #ffffff 0%, #fdf9fc 100%);
+    overflow: hidden;
+}
+
+.book-widget .consult-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--w-rose), var(--secondary));
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
 .book-widget .consult-card:hover {
     border-color: var(--w-rose);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(74, 26, 69, 0.1);
+}
+
+.book-widget .consult-card:hover::before,
+.book-widget .consult-card.selected::before {
+    opacity: 1;
 }
 
 .book-widget .consult-card.selected {
     border-color: var(--w-rose);
-    background: var(--w-rose-light);
+    background: linear-gradient(160deg, #ffffff 0%, var(--w-rose-light) 100%);
+    box-shadow: 0 14px 30px rgba(126, 56, 120, 0.14);
+}
+
+.book-widget .consult-card:focus-visible {
+    outline: 2px solid var(--w-rose);
+    outline-offset: 2px;
 }
 
 .book-widget .consult-card .check {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 20px;
-    height: 20px;
+    top: 14px;
+    right: 14px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: var(--w-rose);
+    background: linear-gradient(135deg, var(--w-rose), var(--w-rose-dark));
     color: #fff;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .book-widget .consult-card.selected .check {
-    display: flex;
+    opacity: 1;
+    transform: scale(1);
 }
 
 .book-widget .consult-card .tag {
     font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     color: var(--w-rose-dark);
     font-weight: 700;
     background: var(--secondary);
-    padding: 6px 16px;
-    border-radius: 20px;
+    padding: 5px 14px;
+    border-radius: 999px;
     display: inline-block;
 }
 
 .book-widget .consult-card .price {
     font-family: var(--font-heading);
-    font-size: 26px;
-    font-weight: 600;
+    font-size: 28px;
+    font-weight: 700;
     color: var(--w-rose-dark);
-    margin: 12px 0 6px;
+    margin: 14px 0 8px;
+    letter-spacing: -0.03em;
 }
 
 .book-widget .consult-card .price span {
@@ -2814,12 +3425,16 @@ ul {
 }
 
 .book-widget .consult-card ul {
-    margin: 8px 0 0;
+    margin: 10px 0 0;
     padding-left: 16px;
     font-size: 12.5px;
     color: var(--w-muted);
-    line-height: 1.6;
+    line-height: 1.65;
     list-style: disc;
+}
+
+.book-widget .consult-card li::marker {
+    color: var(--w-rose);
 }
 
 /* Step 2: date/time */
@@ -2827,14 +3442,14 @@ ul {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: start;
-    gap: clamp(16px, 3vw, 32px);
+    gap: clamp(14px, 2.2vw, 24px);
 }
 
 .book-widget .booking-calendar {
     border: 1px solid var(--w-border);
     border-radius: var(--w-radius);
     background: var(--w-cream);
-    padding: clamp(8px, 2vw, 16px);
+    padding: clamp(10px, 1.8vw, 16px);
 }
 
 .book-widget .calendar-header {
@@ -2848,7 +3463,7 @@ ul {
 .book-widget .calendar-header h3,
 .book-widget .booking-times h3 {
     color: var(--w-rose-dark);
-    font-size: 1rem;
+    font-size: 0.96rem;
 }
 
 .book-widget .calendar-grid {
@@ -2860,7 +3475,9 @@ ul {
 
 .book-widget .calendar-weekday {
     color: var(--w-muted);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
     text-align: center;
     padding-block: 6px;
 }
@@ -2869,27 +3486,31 @@ ul {
 .book-widget .calendar-day {
     display: grid;
     place-items: center;
-    min-height: 38px;
+    min-height: 36px;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 10px;
     background: transparent;
     color: var(--w-rose-dark);
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
+    transition: all 0.16s ease;
 }
 
 .book-widget .calendar-nav {
-    width: 38px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
     background: var(--w-card);
     border-color: var(--w-border);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     line-height: 1;
 }
 
 .book-widget .calendar-day[aria-current="date"] {
     border-color: var(--w-rose);
+    background: rgba(255, 255, 255, 0.8);
 }
 
 .book-widget .calendar-nav:not(:disabled):hover,
@@ -2900,13 +3521,14 @@ ul {
 .book-widget .calendar-nav:disabled,
 .book-widget .calendar-day:disabled {
     color: var(--w-muted);
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
 .book-widget .calendar-day[aria-pressed="true"]:not(:disabled) {
-    background: var(--w-rose);
-    color: var(--w-card);
+    background: linear-gradient(135deg, var(--w-rose), var(--w-rose-dark));
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(126, 56, 120, 0.28);
 }
 
 .book-widget .calendar-nav:focus-visible,
@@ -2918,33 +3540,34 @@ ul {
 
 .book-widget .slot-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
     gap: 8px;
     margin-top: 12px;
 }
 
 .book-widget .slot {
-    border: 2px solid var(--w-border);
+    border: 1.5px solid var(--w-border);
     border-radius: 10px;
-    padding: 10px 6px;
+    padding: 9px 6px;
     text-align: center;
     color: var(--w-ink);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     background: #fff;
-    transition: all .15s ease;
+    transition: all 0.16s ease;
 }
 
 .book-widget .slot[aria-pressed="true"] {
     border-color: var(--w-rose);
-    background: var(--w-rose);
+    background: linear-gradient(135deg, var(--w-rose), var(--w-rose-dark));
     color: #fff;
+    box-shadow: 0 6px 14px rgba(126, 56, 120, 0.24);
 }
 
 .book-widget .slot:disabled {
-    opacity: .35;
+    opacity: 0.35;
     text-decoration: line-through;
     cursor: not-allowed;
     background: var(--w-cream);
@@ -2952,26 +3575,21 @@ ul {
 
 .book-widget .slot:not(:disabled):hover {
     border-color: var(--w-rose);
-}
-
-@media (max-width: 760px) {
-    .book-widget .booking-schedule {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    transform: translateY(-1px);
 }
 
 /* Step 3: form */
 .book-widget .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 12px;
 }
 
 .book-widget .field {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 
 .book-widget .field.full {
@@ -2981,27 +3599,29 @@ ul {
 .book-widget .field label {
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--w-ink);
+    color: var(--w-rose-dark);
 }
 
 .book-widget .field input,
 .book-widget .field textarea,
 .book-widget .field select {
     border: 1.5px solid var(--w-border);
-    border-radius: 10px;
-    padding: 10px 12px;
+    border-radius: 12px;
+    padding: 10px 13px;
     font-family: inherit;
     font-size: 14px;
-    background: #fff;
+    background: #fdfbfd;
     color: var(--w-ink);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .book-widget .field input:focus-visible,
 .book-widget .field textarea:focus-visible,
 .book-widget .field select:focus-visible {
-    outline: 2px solid var(--w-rose);
-    outline-offset: 1px;
+    outline: none;
+    background: #fff;
     border-color: var(--w-rose);
+    box-shadow: 0 0 0 4px rgba(126, 56, 120, 0.1);
 }
 
 .book-widget .toggle-row {
@@ -3012,10 +3632,12 @@ ul {
 .book-widget .toggle-opt {
     border: 1.5px solid var(--w-border);
     border-radius: 10px;
-    padding: 8px 16px;
+    padding: 9px 16px;
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
     background: #fff;
+    transition: all 0.18s ease;
 }
 
 .book-widget .toggle-opt.selected {
@@ -3031,22 +3653,23 @@ ul {
     border: 1px solid var(--w-border);
     border-radius: var(--w-radius);
     padding: 16px 18px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .book-widget .summary-row {
     display: flex;
     justify-content: space-between;
-    padding: 6px 0;
+    gap: 12px;
+    padding: 7px 0;
     font-size: 13.5px;
 }
 
 .book-widget .summary-row.total {
-    border-top: 1px dashed var(--w-border);
-    margin-top: 6px;
-    padding-top: 10px;
+    border-top: 1px dashed rgba(126, 56, 120, 0.26);
+    margin-top: 8px;
+    padding-top: 12px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 15.5px;
     color: var(--w-rose-dark);
 }
 
@@ -3062,7 +3685,7 @@ ul {
 }
 
 .book-widget .pay-opt {
-    border: 2px solid var(--w-border);
+    border: 1.5px solid var(--w-border);
     border-radius: 12px;
     padding: 14px 8px;
     text-align: center;
@@ -3086,7 +3709,7 @@ ul {
 /* Step 5: confirmation */
 .book-widget .confirm-wrap {
     text-align: center;
-    padding: 20px 10px 10px;
+    padding: 18px 8px 10px;
 }
 
 .book-widget .confirm-icon {
@@ -3099,7 +3722,8 @@ ul {
     align-items: center;
     justify-content: center;
     font-size: 30px;
-    margin: 0 auto 16px;
+    margin: 0 auto 14px;
+    box-shadow: 0 10px 24px rgba(91, 139, 103, 0.28);
 }
 
 .book-widget .confirm-wrap h2 {
@@ -3110,7 +3734,7 @@ ul {
 .book-widget .confirm-wrap .bid {
     font-size: 13px;
     color: var(--w-muted);
-    margin: 8px 0 18px;
+    margin: 8px 0 16px;
 }
 
 .book-widget .confirm-wrap .bid b {
@@ -3121,7 +3745,7 @@ ul {
     background: var(--w-cream);
     border: 1px solid var(--w-border);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 13px 16px;
     font-size: 13px;
     color: var(--w-muted);
     text-align: left;
@@ -3133,32 +3757,38 @@ ul {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 32px 28px;
+    padding: 16px 28px 24px;
+    border-top: 1px solid rgba(126, 56, 120, 0.08);
+    margin-top: 8px;
 }
 
 .book-widget .btn {
     border: none;
     border-radius: 999px;
-    padding: 12px 22px;
+    padding: 12px 24px;
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: all .15s ease;
+    transition: all 0.2s ease;
 }
 
 .book-widget .btn-primary {
-    background: var(--w-rose);
+    background: linear-gradient(135deg, var(--w-rose) 0%, var(--w-rose-dark) 100%);
     color: #fff;
+    box-shadow: 0 10px 22px rgba(126, 56, 120, 0.26);
 }
 
 .book-widget .btn-primary:hover {
-    background: var(--w-rose-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px rgba(74, 26, 69, 0.32);
 }
 
 .book-widget .btn-primary:disabled {
     background: var(--w-rose-light);
     color: var(--w-rose-dark);
+    box-shadow: none;
+    transform: none;
     cursor: not-allowed;
 }
 
@@ -3168,7 +3798,8 @@ ul {
 }
 
 .book-widget .btn-ghost:hover {
-    color: var(--w-ink);
+    color: var(--w-rose-dark);
+    background: var(--w-rose-light);
 }
 
 .book-widget .btn:focus-visible {
@@ -3179,28 +3810,81 @@ ul {
 .book-widget .hint {
     font-size: 12px;
     color: var(--w-muted);
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 .book-widget .error {
-    font-size: 12px;
-    color: #B3413A;
-    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #b3413a;
+    margin-top: 10px;
     display: none;
+}
+
+@media (max-width: 1020px) {
+    .book-shell {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 780px;
+    }
+
+    .book-showcase {
+        align-items: center;
+        text-align: center;
+    }
+
+    .book-showcase-title {
+        align-items: center;
+    }
+
+    .book-timer-banner {
+        text-align: left;
+    }
+
+    .book-highlights {
+        text-align: left;
+    }
+}
+
+@media (max-width: 760px) {
+    .book-widget .booking-schedule {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 600px) {
     .book-section {
-        padding: 40px 8px;
+        padding: 48px 12px;
         scroll-margin-top: 80px;
     }
 
     .navbar + .book-section {
-        padding-top: 96px;
+        padding-top: 98px;
+    }
+
+    .book-timer-banner {
+        flex-direction: column;
+        border-radius: 22px;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .book-stopwatch {
+        margin-block: 0;
+        width: 64px;
+        height: 64px;
+    }
+
+    .book-highlights {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
     }
 
     .book-widget .widget-header {
-        padding: 22px 18px 16px;
+        padding: 18px 18px 14px;
     }
 
     .book-widget .stepper {
@@ -3212,11 +3896,11 @@ ul {
     }
 
     .book-widget .panel {
-        padding: 22px 18px 8px;
+        padding: 18px 18px 8px;
     }
 
     .book-widget .panel-footer {
-        padding: 16px 18px 22px;
+        padding: 14px 18px 20px;
     }
 
     .book-widget .consult-cards {
@@ -4077,6 +4761,7 @@ ul {
 }
 
 .avt-play-btn {
+    position: relative;
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -4089,6 +4774,21 @@ ul {
     padding-left: 2px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease;
+}
+
+.avt-play-btn::before,
+.avt-play-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+    animation: avtPlayRipple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.avt-play-btn::after {
+    animation-delay: 1.1s;
 }
 
 .about-video-thumb:hover .avt-play-btn {
@@ -4123,6 +4823,24 @@ ul {
 .avt-duration {
     font-size: 11px;
     color: var(--text-light);
+}
+
+@keyframes avtPlayRipple {
+    0% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avt-play-btn::before,
+    .avt-play-btn::after {
+        animation: none;
+    }
 }
 
 /* ================================
@@ -4367,4 +5085,106 @@ body:has(.doctor-video-dialog[open]) {
     .process-step-top {
         margin-bottom: 14px;
     }
+}
+
+/* ========================
+   LEGAL / POLICY PAGES
+   ======================== */
+.legal-section {
+    background: var(--bg-alt);
+    padding: clamp(112px, 12vw, 152px) clamp(16px, 4vw, 32px) clamp(60px, 8vw, 96px);
+    min-height: 70vh;
+}
+
+.legal-container {
+    max-width: 860px;
+    margin-inline: auto;
+    background: var(--bg-main);
+    border: 1px solid rgba(126, 56, 120, 0.12);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: clamp(24px, 5vw, 56px);
+}
+
+.legal-container h1 {
+    font-family: var(--font-heading);
+    color: var(--primary-dark);
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+}
+
+.legal-container .updated-date {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--secondary) 45%, var(--bg-main));
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: clamp(22px, 3vw, 32px);
+}
+
+.legal-container h2 {
+    font-family: var(--font-heading);
+    color: var(--primary-dark);
+    font-size: clamp(1.1rem, 2vw, 1.32rem);
+    font-weight: 600;
+    line-height: 1.35;
+    margin-top: clamp(24px, 3.5vw, 34px);
+    margin-bottom: 10px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(126, 56, 120, 0.1);
+}
+
+.legal-container h2:first-of-type {
+    margin-top: 6px;
+}
+
+.legal-container p {
+    color: var(--text-light);
+    font-size: 0.97rem;
+    line-height: 1.78;
+    margin-bottom: 14px;
+}
+
+.legal-container p:last-child {
+    margin-bottom: 0;
+}
+
+.legal-container strong {
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.legal-container ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+    margin: 10px 0 18px;
+    display: grid;
+    gap: 10px;
+}
+
+.legal-container li {
+    color: var(--text-light);
+    font-size: 0.96rem;
+    line-height: 1.72;
+    padding-left: 4px;
+}
+
+.legal-container li::marker {
+    color: var(--primary);
+}
+
+.legal-container a {
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.legal-container a:hover {
+    color: var(--primary-dark);
 }

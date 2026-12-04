@@ -37,7 +37,7 @@ export default function Footer() {
             <h3>Clinic &amp; Support</h3>
             <ul>
               <li><a href="https://sudhasurgicalhospital.com" target="_blank" rel="noopener noreferrer">Sudha Surgical Multispeciality Hospital, Varanasi</a></li>
-              <li><a href="mailto:divyasinghds@gmail.com">divyasinghds@<wbr />gmail.com</a></li>
+              <li><a href="mailto:divyaksinghds@gmail.com">divyaksinghds@<wbr />gmail.com</a></li>
               <li><a href={CLINIC_TEL}>{CLINIC_PHONE}</a></li>
               <li><Link href="/#faq">Frequently Asked Questions</Link></li>
             </ul>

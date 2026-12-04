@@ -26,7 +26,6 @@ export default function DoctorVideo({ videoUrl }: { videoUrl?: string }) {
         <span className="avt-info">
           <span className="avt-label"><i className="fas fa-video" aria-hidden="true" /> Watch Video</span>
           <span className="avt-title">{title}</span>
-          <span className="avt-duration">~60 sec introduction</span>
         </span>
       </button>
 

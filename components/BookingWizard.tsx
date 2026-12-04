@@ -6,7 +6,6 @@ import { formatBookingDate, getBookingClock, getSlotMinutes, hasBookingSlotPasse
 type ConsultType = 'quick' | 'detailed';
 type PatientType = 'new' | 'existing';
 
-
 const STEP_LABELS = ['Consultation', 'Date & Time', 'Your Details', 'Payment', 'Confirmed'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TIMES = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM'];
@@ -16,6 +15,20 @@ const DATE_LABEL = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZon
 const CONSULT_OPTIONS: { type: ConsultType; price: number; mins: number }[] = [
   { type: 'quick', price: 1000, mins: 15 },
   { type: 'detailed', price: 1500, mins: 30 },
+];
+
+const CONSULT_HIGHLIGHTS = [
+  'Pregnancy & Antenatal Care',
+  'PCOS & Hormonal Guidance',
+  'Fertility & Gynae Support',
+  'Report Review & E-Prescription',
+];
+
+const TRUST_PILLARS = [
+  { icon: 'fa-comments', label: 'Expert Advice' },
+  { icon: 'fa-heart-pulse', label: 'Tailored Care' },
+  { icon: 'fa-file-medical', label: 'Instant E-Rx' },
+  { icon: 'fa-shield-halved', label: 'Confidential & Secure' },
 ];
 
 function slotsForDate(dateStr: string) {
@@ -167,262 +180,414 @@ export default function BookingWizard() {
   const nextLabel =
     step === 4 ? `Confirm Booking (₹${consult?.price ?? 0})` : step === 5 ? 'Book Another Consultation' : 'Continue';
 
+  const durationDisplay = consult ? `${consult.mins}` : '15';
+  const durationSub = consult ? 'Minutes' : '–30 Min';
+  const handAngle = consult?.type === 'detailed' ? 90 : 32;
+
   return (
-    <section className="book-section" id="book-consultation">
-      <div className="book-widget">
-        <div className="widget-header">
-          <span className="eyebrow-label">Consult Dr. Divya Online</span>
-          <h1>Book Your Consultation</h1>
-          <p>Pick a slot that works for you &mdash; takes less than 2 minutes.</p>
-        </div>
+    <section className="book-section" id="book-consultation" aria-labelledby="book-consultation-title">
+      <div className="book-bg-deco" aria-hidden="true">
+        <span className="book-ring book-ring--tl" />
+        <span className="book-ring book-ring--tr" />
+        <span className="book-ring book-ring--bl" />
+        <span className="book-ring book-ring--br" />
+      </div>
 
-        <div className="stepper">
-          {STEP_LABELS.map((label, i) => {
-            const n = i + 1;
-            return (
-              <div key={label} className={'step-node' + (n === step ? ' active' : '') + (n < step ? ' done' : '')}>
-                <div className="step-circle">{n < step ? '✓' : n}</div>
-                <div className="step-label">{label}</div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="progress-mobile">
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
+      <div className="book-shell">
+        {/* Left: Editorial Showcase inspired by consultation card design */}
+        <div className="book-showcase">
+          <div className="book-brand-pill">
+            <span className="book-brand-dot" aria-hidden="true" />
+            <span>Consult Dr. Divya Online</span>
           </div>
-          <div className="progress-text">
-            Step {step} of 5 — {STEP_LABELS[step - 1]}
-          </div>
-        </div>
 
-        {step === 1 && (
-          <div className="panel step-panel" id="step-1">
-            <h2>Choose consultation type</h2>
-            <div className="sub">Select the option that fits your need.</div>
-            <div className="consult-cards">
-              <div
-                className={'consult-card' + (type === 'quick' ? ' selected' : '')}
-                onClick={() => setType('quick')}
-              >
-                <div className="check">&#10003;</div>
-                <div className="tag">Quick Consult</div>
-                <div className="price">&#8377;1000 <span>/ 15 min</span></div>
-                <ul>
-                  <li>Follow-up or minor concern</li>
-                  <li>Video call with Dr. Divya</li>
-                  <li>E-prescription after call</li>
-                </ul>
+          <h2 id="book-consultation-title" className="book-showcase-title">
+            <span className="book-title-light">BOOK YOUR</span>
+            <strong className="book-title-bold">ONLINE</strong>
+            <span className="book-title-light">CONSULTATION</span>
+          </h2>
+
+          {/* Signature Gradient Pill + Stopwatch Duration Dial */}
+          <div className="book-timer-banner">
+            <div className="book-timer-copy">
+              Get expert gynaecology, pregnancy &amp; fertility advice tailored to your health — from the comfort of home.
+            </div>
+
+            <div className="book-timer-dial-group" aria-hidden="true">
+              <div className="book-stopwatch">
+                <span className="book-stopwatch-crown" />
+                <span className="book-stopwatch-lug book-stopwatch-lug--l" />
+                <span className="book-stopwatch-lug book-stopwatch-lug--r" />
+                <svg viewBox="0 0 100 100" className="book-stopwatch-svg">
+                  <defs>
+                    <linearGradient id="bookDialSweep" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#7e3878" stopOpacity="0.38" />
+                      <stop offset="100%" stopColor="#edc9d8" stopOpacity="0.06" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="44" fill="#ffffff" stroke="#7e3878" strokeWidth="6" />
+                  <path
+                    d={
+                      consult?.type === 'detailed'
+                        ? 'M50 50 L50 12 A38 38 0 0 1 88 50 Z'
+                        : 'M50 50 L50 12 A38 38 0 0 1 72 19 Z'
+                    }
+                    fill="url(#bookDialSweep)"
+                  />
+                  {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                    <line
+                      key={deg}
+                      x1="50"
+                      y1="12"
+                      x2="50"
+                      y2={deg % 90 === 0 ? '20' : '17'}
+                      stroke="#4a1a45"
+                      strokeWidth={deg % 90 === 0 ? '2.4' : '1.4'}
+                      strokeLinecap="round"
+                      transform={`rotate(${deg} 50 50)`}
+                      opacity={deg % 90 === 0 ? '0.85' : '0.4'}
+                    />
+                  ))}
+                  <line
+                    x1="50"
+                    y1="54"
+                    x2="50"
+                    y2="20"
+                    stroke="#7e3878"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    style={{
+                      transformOrigin: '50px 50px',
+                      transform: `rotate(${handAngle}deg)`,
+                      transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                  />
+                  <circle cx="50" cy="50" r="3.6" fill="#4a1a45" />
+                </svg>
               </div>
-              <div
-                className={'consult-card' + (type === 'detailed' ? ' selected' : '')}
-                onClick={() => setType('detailed')}
-              >
-                <div className="check">&#10003;</div>
-                <div className="tag">Detailed Consult</div>
-                <div className="price">&#8377;1500 <span>/ 30 min</span></div>
-                <ul>
-                  <li>New patient or detailed history</li>
-                  <li>Pregnancy / fertility discussion</li>
-                  <li>Report review + E-prescription</li>
-                </ul>
+              <div className="book-timer-readout">
+                <strong>{durationDisplay}</strong>
+                <span>{durationSub}</span>
               </div>
             </div>
-            {errors[1] && <div className="error" style={{ display: 'block' }}>{errors[1]}</div>}
           </div>
-        )}
 
-        {step === 2 && (
-          <div className="panel step-panel" id="step-2">
-            <h2>Pick date &amp; time</h2>
-            <div className="sub">All times shown are IST.</div>
-            <div className="booking-schedule">
-              <div className="booking-calendar" role="group" aria-label="Select a consultation date">
-                <div className="calendar-header">
-                  <button
-                    type="button"
-                    className="calendar-nav"
-                    aria-label="Previous month"
-                    disabled={firstDay <= currentMonth}
-                    onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}
-                  >
-                    <span aria-hidden="true">&lsaquo;</span>
-                  </button>
-                  <h3 aria-live="polite">{MONTH_LABEL.format(firstDay)}</h3>
-                  <button
-                    type="button"
-                    className="calendar-nav"
-                    aria-label="Next month"
-                    onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}
-                  >
-                    <span aria-hidden="true">&rsaquo;</span>
-                  </button>
+          {/* 2x2 Checkmark Highlights */}
+          <ul className="book-highlights" role="list">
+            {CONSULT_HIGHLIGHTS.map((item) => (
+              <li key={item}>
+                <span className="book-check-badge" aria-hidden="true">
+                  <i className="fas fa-check" />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* 4 Circular Trust Icons */}
+          <div className="book-pillars">
+            {TRUST_PILLARS.map((pillar) => (
+              <div key={pillar.label} className="book-pillar">
+                <span className="book-pillar-icon" aria-hidden="true">
+                  <i className={`fas ${pillar.icon}`} />
+                </span>
+                <span className="book-pillar-label">{pillar.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Interactive 5-Step Booking Wizard (all functionality preserved) */}
+        <div className="book-widget">
+          <div className="widget-header">
+            <div className="widget-header-top">
+              <div>
+                <p className="widget-kicker">Quick 5-Step Booking</p>
+                <h3>Reserve Your Video Slot</h3>
+              </div>
+              <span className="widget-time-chip">
+                <i className="far fa-clock" aria-hidden="true" /> Takes &lt; 2 mins
+              </span>
+            </div>
+          </div>
+
+          <div className="stepper">
+            <div
+              className="stepper-progress"
+              style={{ width: `calc((100% - 112px) * ${(step - 1) / 4})` }}
+              aria-hidden="true"
+            />
+            {STEP_LABELS.map((label, i) => {
+              const n = i + 1;
+              return (
+                <div key={label} className={'step-node' + (n === step ? ' active' : '') + (n < step ? ' done' : '')}>
+                  <div className="step-circle">{n < step ? '✓' : n}</div>
+                  <div className="step-label">{label}</div>
                 </div>
-                <div className="calendar-grid">
-                  {DAYS.map((day) => <span key={day} className="calendar-weekday">{day}</span>)}
-                  {Array.from({ length: firstDay.getUTCDay() }, (_, index) => <span key={`blank-${index}`} />)}
-                  {Array.from({ length: daysInMonth }, (_, index) => {
-                    const day = new Date(Date.UTC(year, monthIndex, index + 1));
-                    return (
-                      <button
-                        key={day.toISOString()}
-                        type="button"
-                        className="calendar-day"
-                        aria-label={DATE_LABEL.format(day)}
-                        aria-current={day.getTime() === clock.day.getTime() ? 'date' : undefined}
-                        aria-pressed={day.getTime() === date?.getTime()}
-                        disabled={day < clock.day}
-                        onClick={() => {
-                          if (day.getTime() === date?.getTime()) return;
-                          setDate(day);
-                          setTime(null);
-                          setError(2, null);
-                        }}
-                      >
-                        {index + 1}
-                      </button>
-                    );
-                  })}
+              );
+            })}
+          </div>
+          <div className="progress-mobile">
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
+            </div>
+            <div className="progress-text">
+              Step {step} of 5 — {STEP_LABELS[step - 1]}
+            </div>
+          </div>
+
+          {step === 1 && (
+            <div className="panel step-panel" id="step-1">
+              <h2>Choose consultation type</h2>
+              <div className="sub">Select the option that fits your need.</div>
+              <div className="consult-cards">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={'consult-card' + (type === 'quick' ? ' selected' : '')}
+                  onClick={() => {
+                    setType('quick');
+                    setError(1, null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setType('quick');
+                      setError(1, null);
+                    }
+                  }}
+                >
+                  <div className="check">&#10003;</div>
+                  <div className="tag">Quick Consult</div>
+                  <div className="price">&#8377;1000 <span>/ 15 min</span></div>
+                  <ul>
+                    <li>Follow-up or minor concern</li>
+                    <li>Video call with Dr. Divya</li>
+                    <li>E-prescription after call</li>
+                  </ul>
+                </div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className={'consult-card' + (type === 'detailed' ? ' selected' : '')}
+                  onClick={() => {
+                    setType('detailed');
+                    setError(1, null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setType('detailed');
+                      setError(1, null);
+                    }
+                  }}
+                >
+                  <div className="check">&#10003;</div>
+                  <div className="tag">Detailed Consult</div>
+                  <div className="price">&#8377;1500 <span>/ 30 min</span></div>
+                  <ul>
+                    <li>New patient or detailed history</li>
+                    <li>Pregnancy / fertility discussion</li>
+                    <li>Report review + E-prescription</li>
+                  </ul>
                 </div>
               </div>
-              <div className="booking-times">
-                <h3>Time slots</h3>
-                {!date && <p className="hint">Select a date to see available slots.</p>}
-                {date && (
-                  <>
-                    <p className="hint">{DATE_LABEL.format(date)}</p>
-                    <div className="slot-grid">
-                      {slots.map((slot) => {
-                        const minutes = getSlotMinutes(slot.time);
-                        const disabled = slot.unavailable || minutes === null || hasBookingSlotPassed(date, minutes, clock);
-                        return (
-                          <button
-                            key={slot.time}
-                            type="button"
-                            className="slot"
-                            disabled={disabled}
-                            aria-pressed={!disabled && time === slot.time}
-                            onClick={() => {
-                              setTime(slot.time);
-                              setError(2, null);
-                            }}
-                          >
-                            {slot.time}
-                          </button>
-                        );
-                      })}
+              {errors[1] && <div className="error" style={{ display: 'block' }}>{errors[1]}</div>}
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="panel step-panel" id="step-2">
+              <h2>Pick date &amp; time</h2>
+              <div className="sub">All times shown are IST.</div>
+              <div className="booking-schedule">
+                <div className="booking-calendar" role="group" aria-label="Select a consultation date">
+                  <div className="calendar-header">
+                    <button
+                      type="button"
+                      className="calendar-nav"
+                      aria-label="Previous month"
+                      disabled={firstDay <= currentMonth}
+                      onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}
+                    >
+                      <span aria-hidden="true">&lsaquo;</span>
+                    </button>
+                    <h3 aria-live="polite">{MONTH_LABEL.format(firstDay)}</h3>
+                    <button
+                      type="button"
+                      className="calendar-nav"
+                      aria-label="Next month"
+                      onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}
+                    >
+                      <span aria-hidden="true">&rsaquo;</span>
+                    </button>
+                  </div>
+                  <div className="calendar-grid">
+                    {DAYS.map((day) => <span key={day} className="calendar-weekday">{day}</span>)}
+                    {Array.from({ length: firstDay.getUTCDay() }, (_, index) => <span key={`blank-${index}`} />)}
+                    {Array.from({ length: daysInMonth }, (_, index) => {
+                      const day = new Date(Date.UTC(year, monthIndex, index + 1));
+                      return (
+                        <button
+                          key={day.toISOString()}
+                          type="button"
+                          className="calendar-day"
+                          aria-label={DATE_LABEL.format(day)}
+                          aria-current={day.getTime() === clock.day.getTime() ? 'date' : undefined}
+                          aria-pressed={day.getTime() === date?.getTime()}
+                          disabled={day < clock.day}
+                          onClick={() => {
+                            if (day.getTime() === date?.getTime()) return;
+                            setDate(day);
+                            setTime(null);
+                            setError(2, null);
+                          }}
+                        >
+                          {index + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="booking-times">
+                  <h3>Time slots</h3>
+                  {!date && <p className="hint">Select a date to see available slots.</p>}
+                  {date && (
+                    <>
+                      <p className="hint">{DATE_LABEL.format(date)}</p>
+                      <div className="slot-grid">
+                        {slots.map((slot) => {
+                          const minutes = getSlotMinutes(slot.time);
+                          const disabled = slot.unavailable || minutes === null || hasBookingSlotPassed(date, minutes, clock);
+                          return (
+                            <button
+                              key={slot.time}
+                              type="button"
+                              className="slot"
+                              disabled={disabled}
+                              aria-pressed={!disabled && time === slot.time}
+                              onClick={() => {
+                                setTime(slot.time);
+                                setError(2, null);
+                              }}
+                            >
+                              {slot.time}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+              {errors[2] && <div className="error" style={{ display: 'block' }}>{errors[2]}</div>}
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="panel step-panel" id="step-3">
+              <h2>Your details</h2>
+              <div className="sub">We&apos;ll use this to confirm your booking and send the video link.</div>
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="pName">Full Name*</label>
+                  <input id="pName" type="text" placeholder="e.g. Priya Sharma" value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor="pAge">Age*</label>
+                  <input id="pAge" type="number" min={1} placeholder="e.g. 28" value={age} onChange={(e) => setAge(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor="pPhone">Phone Number*</label>
+                  <input id="pPhone" type="tel" placeholder="10-digit mobile" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor="pEmail">Email (optional)</label>
+                  <input id="pEmail" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="field full">
+                  <label>Are you a</label>
+                  <div className="toggle-row">
+                    <div
+                      className={'toggle-opt' + (patientType === 'new' ? ' selected' : '')}
+                      onClick={() => setPatientType('new')}
+                    >
+                      New Patient
                     </div>
-                  </>
-                )}
-              </div>
-            </div>
-            {errors[2] && <div className="error" style={{ display: 'block' }}>{errors[2]}</div>}
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="panel step-panel" id="step-3">
-            <h2>Your details</h2>
-            <div className="sub">We&apos;ll use this to confirm your booking and send the video link.</div>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="pName">Full Name*</label>
-                <input id="pName" type="text" placeholder="e.g. Priya Sharma" value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pAge">Age*</label>
-                <input id="pAge" type="number" min={1} placeholder="e.g. 28" value={age} onChange={(e) => setAge(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pPhone">Phone Number*</label>
-                <input id="pPhone" type="tel" placeholder="10-digit mobile" value={phone} onChange={(e) => setPhone(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="pEmail">Email (optional)</label>
-                <input id="pEmail" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-              <div className="field full">
-                <label>Are you a</label>
-                <div className="toggle-row">
-                  <div
-                    className={'toggle-opt' + (patientType === 'new' ? ' selected' : '')}
-                    onClick={() => setPatientType('new')}
-                  >
-                    New Patient
-                  </div>
-                  <div
-                    className={'toggle-opt' + (patientType === 'existing' ? ' selected' : '')}
-                    onClick={() => setPatientType('existing')}
-                  >
-                    Existing Patient
+                    <div
+                      className={'toggle-opt' + (patientType === 'existing' ? ' selected' : '')}
+                      onClick={() => setPatientType('existing')}
+                    >
+                      Existing Patient
+                    </div>
                   </div>
                 </div>
+                <div className="field full">
+                  <label htmlFor="pReason">Reason for consultation*</label>
+                  <textarea
+                    id="pReason"
+                    rows={3}
+                    placeholder="Briefly describe your concern..."
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="field full">
-                <label htmlFor="pReason">Reason for consultation*</label>
-                <textarea
-                  id="pReason"
-                  rows={3}
-                  placeholder="Briefly describe your concern..."
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
+              {errors[3] && <div className="error" style={{ display: 'block' }}>{errors[3]}</div>}
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="panel step-panel" id="step-4">
+              <h2>Review &amp; pay</h2>
+              <div className="sub">Confirm your details before payment.</div>
+              <div className="summary-card">
+                <div className="summary-row">
+                  <span className="label">Consultation</span>
+                  <span>{consult?.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)'}</span>
+                </div>
+                <div className="summary-row">
+                  <span className="label">Date &amp; Time</span>
+                  <span>{dateLabel}, {time}</span>
+                </div>
+                <div className="summary-row">
+                  <span className="label">Patient</span>
+                  <span>{name} ({age} yrs)</span>
+                </div>
+                <div className="summary-row">
+                  <span className="label">Phone</span>
+                  <span>{phone}</span>
+                </div>
+                <div className="summary-row total">
+                  <span className="label">Total Payable</span>
+                  <span>&#8377;{consult?.price}</span>
+                </div>
+              </div>
+
+              {errors[4] && <div className="error" style={{ display: 'block' }}>{errors[4]}</div>}
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="panel step-panel" id="step-5">
+              <div className="confirm-wrap">
+                <div className="confirm-icon">&#10003;</div>
+                <h2>Booking Confirmed!</h2>
+                <div className="bid">Booking ID: <b>{bookingId}</b></div>
+                <div className="confirm-note">{confirmSummary}</div>
+                <div className="confirm-note">📲 Your video call link and reminder will be sent on WhatsApp &amp; Email 10 minutes before your slot.</div>
               </div>
             </div>
-            {errors[3] && <div className="error" style={{ display: 'block' }}>{errors[3]}</div>}
+          )}
+
+          <div className="panel-footer">
+            <button type="button" className="btn btn-ghost" style={{ visibility: step === 1 || step === 5 ? 'hidden' : 'visible' }} onClick={goBack}>
+              &larr; Back
+            </button>
+            <button type="button" className="btn btn-primary" onClick={goNext} disabled={submitting}>
+              {submitting ? 'Processing booking...' : nextLabel}
+            </button>
           </div>
-        )}
-
-        {step === 4 && (
-          <div className="panel step-panel" id="step-4">
-            <h2>Review &amp; pay</h2>
-            <div className="sub">Confirm your details before payment.</div>
-            <div className="summary-card">
-              <div className="summary-row">
-                <span className="label">Consultation</span>
-                <span>{consult?.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)'}</span>
-              </div>
-              <div className="summary-row">
-                <span className="label">Date &amp; Time</span>
-                <span>{dateLabel}, {time}</span>
-              </div>
-              <div className="summary-row">
-                <span className="label">Patient</span>
-                <span>{name} ({age} yrs)</span>
-              </div>
-              <div className="summary-row">
-                <span className="label">Phone</span>
-                <span>{phone}</span>
-              </div>
-              <div className="summary-row total">
-                <span className="label">Total Payable</span>
-                <span>&#8377;{consult?.price}</span>
-              </div>
-            </div>
-
-            {errors[4] && <div className="error" style={{ display: 'block' }}>{errors[4]}</div>}
-          </div>
-        )}
-
-        {step === 5 && (
-          <div className="panel step-panel" id="step-5">
-            <div className="confirm-wrap">
-              <div className="confirm-icon">&#10003;</div>
-              <h2>Booking Confirmed!</h2>
-              <div className="bid">Booking ID: <b>{bookingId}</b></div>
-              <div className="confirm-note">{confirmSummary}</div>
-              <div className="confirm-note">📲 Your video call link and reminder will be sent on WhatsApp &amp; Email 10 minutes before your slot.</div>
-            </div>
-          </div>
-        )}
-
-        <div className="panel-footer">
-          <button className="btn btn-ghost" style={{ visibility: step === 1 || step === 5 ? 'hidden' : 'visible' }} onClick={goBack}>
-            &larr; Back
-          </button>
-          <button className="btn btn-primary" onClick={goNext} disabled={submitting}>
-            {submitting ? 'Processing booking...' : nextLabel}
-          </button>
         </div>
       </div>
     </section>

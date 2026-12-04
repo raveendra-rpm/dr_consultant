@@ -17,6 +17,7 @@ import { getPublicInstagramSection } from '@/lib/instagramPosts';
 import BookingWizard from '@/components/BookingWizard';
 import DoctorVideo from '@/components/DoctorVideo';
 import HomepageRibbon from '@/components/HomepageRibbon';
+import ExpertiseSection from '@/components/ExpertiseSection';
 import ConsultationFaq from '@/components/ConsultationFaq';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 import BlogCard from '@/components/BlogCard';
@@ -188,54 +189,7 @@ export default async function Page() {
 
     <HomepageRibbon />
 
-    <section className="expertise" id="expertise" aria-labelledby="expertise-title">
-        <div className="expertise-grid">
-            <div className="expertise-intro">
-                <span className="eyebrow-label">Specializations</span>
-                <h2 id="expertise-title">Area of Interest</h2>
-                <p>Specialized treatments and compassionate care in various fields of women's health.</p>
-            </div>
-
-            <article className="expertise-card expertise-card--pregnancy">
-                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-baby" /></span>
-                <div className="expertise-copy">
-                    <h3>High Risk Pregnancy</h3>
-                    <p>Expert care for complex pregnancies to ensure the safety of both mother and child.</p>
-                </div>
-            </article>
-
-            <article className="expertise-card expertise-card--endoscopy">
-                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-x-ray" /></span>
-                <div className="expertise-copy">
-                    <h3>Gynae Endoscopy</h3>
-                    <p>Advanced minimally invasive surgical procedures for faster recovery.</p>
-                </div>
-            </article>
-
-            <article className="expertise-card expertise-card--adolescent">
-                <Image
-                    className="expertise-portrait"
-                    src="/images/health.jpg"
-                    alt=""
-                    fill
-                    sizes="(max-width: 580px) 90vw, (max-width: 960px) 45vw, 280px"
-                />
-                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-child" /></span>
-                <div className="expertise-copy">
-                    <h3>Adolescent Health</h3>
-                    <p>Comprehensive care and counseling for health issues during adolescence.</p>
-                </div>
-            </article>
-
-            <article className="expertise-card expertise-card--hormonal">
-                <span className="expertise-icon" aria-hidden="true"><i className="fas fa-female" /></span>
-                <div className="expertise-copy">
-                    <h3>PCOS Care &amp; Menopause</h3>
-                    <p>Specialized management of PCOS, hormonal imbalances, and menopausal transitions.</p>
-                </div>
-            </article>
-        </div>
-    </section>
+    <ExpertiseSection />
 
     <section className="process" id="process" aria-labelledby="process-title">
         <header className="process-header">
@@ -416,7 +370,6 @@ export default async function Page() {
 
     {/*  */}
     <section className="instagram-section" id="instagram" aria-labelledby="instagram-title">
-        <span className="eyebrow-label">{instagram.settings.handle}</span>
         <h2 id="instagram-title">Discover us on Instagram</h2>
 
         {instagram.posts.length > 0 && (
