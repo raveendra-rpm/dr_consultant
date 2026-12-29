@@ -255,9 +255,8 @@ export default async function Page() {
     <section className="testimonials" id="reviews">
         <div className="container">
             <div className="section-title text-center reveal-up">
-                <span className="eyebrow-label">Patient Stories</span>
-                <h2>Trusted by Women</h2>
-                <div className="divider"></div>
+                <span className="eyebrow-label">Trusted by Women</span>
+                <h2>Patient Stories</h2>
                 <p>Read what our patients have to say about their online and in-clinic consultation experiences.</p>
             </div>
 
@@ -300,24 +299,6 @@ export default async function Page() {
                     </div>
                 </div>
 
-                {/*  */}
-                <div className="testimonial-card">
-                    <i className="fas fa-quote-right quote-mark"></i>
-                    <div className="stars">
-                        <i className="fas fa-star"></i><i className="fas fa-star"></i><i className="fas fa-star"></i><i
-                            className="fas fa-star"></i><i className="fas fa-star"></i>
-                    </div>
-                    <p className="testimonial-text">"Very professional and empathetic. Booking an appointment was seamless,
-                        and the secure payment process was hassle-free. Highly recommend for any gynecological issues."
-                    </p>
-                    <div className="patient-info">
-                        <div className="patient-avatar patient-avatar-3">PM</div>
-                        <div className="patient-details">
-                            <h4>Priya M.</h4>
-                            <span>Online Consultation</span>
-                        </div>
-                    </div>
-                </div>
             </TestimonialCarousel>
         </div>
     </section>
@@ -328,7 +309,6 @@ export default async function Page() {
             <div className="section-title text-center reveal-up">
                 <span className="eyebrow-label">Recognition</span>
                 <h2>Awards &amp; Achievements</h2>
-                <div className="divider"></div>
             </div>
             <div className="awards-grid">
                 <div className="award-card reveal-up" style={{"--delay":"0.1s"} as React.CSSProperties}>
@@ -404,7 +384,9 @@ export default async function Page() {
         )}
 
         <a href={instagram.settings.profileUrl} className="instagram-btn" target="_blank" rel="noopener noreferrer">
-            Follow {instagram.settings.handle} &rarr;
+            <i className="fab fa-instagram" aria-hidden="true" />
+            <span>Follow {instagram.settings.handle}</span>
+            <span aria-hidden="true">&rarr;</span>
         </a>
     </section>
 
@@ -414,7 +396,6 @@ export default async function Page() {
             <div className="section-title text-center reveal-up">
                 <span className="eyebrow-label">Health &amp; Wellness</span>
                 <h2>Health Tips &amp; Insights</h2>
-                <div className="divider"></div>
                 <p>Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic.</p>
             </div>
 

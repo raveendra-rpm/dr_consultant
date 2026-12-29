@@ -1,3 +1,6 @@
+import Image from 'next/image';
+import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
+
 const questions = [
   {
     question: 'What does Dr. Divya Singh specialize in, and can I discuss pregnancy concerns online?',
@@ -46,15 +49,44 @@ export default function ConsultationFaq() {
   return (
     <section className="faq-section" id="faq" aria-labelledby="faq-title">
       <div className="faq-container">
-        <div className="faq-intro">
-          <span className="eyebrow-label">Common Questions</span>
-          <h2 id="faq-title">Frequently Asked <span>Questions</span></h2>
-          <p>Everything you need to know about consulting Dr. Divya online.</p>
+        <div className="faq-left">
+          <div className="faq-intro">
+            <span className="eyebrow-label">Common Questions</span>
+            <h2 id="faq-title">
+              Frequently Asked <span>Questions</span>
+            </h2>
+            <p>Everything you need to know about consulting Dr. Divya online.</p>
+          </div>
+
+          <div className="faq-help-card">
+            <div className="faq-help-top">
+              <div className="faq-help-avatar">
+                <Image
+                  src="/assets/dr_divya.jpeg"
+                  alt="Dr. Divya Singh"
+                  width={44}
+                  height={44}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
+            </div>
+            <h3>Ask Our Clinic</h3>
+            <p>Still unsure? Message our clinic team on WhatsApp for quick help with your booking.</p>
+            <a
+              href={CLINIC_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="faq-help-btn"
+            >
+              <span>Start a chat</span>
+              <span aria-hidden="true">&rsaquo;</span>
+            </a>
+          </div>
         </div>
 
         <div className="faq-list">
-          {questions.map(({ question, answers }) => (
-            <details key={question} className="faq-item" name="consultation-faq">
+          {questions.map(({ question, answers }, index) => (
+            <details key={question} className="faq-item" name="consultation-faq" open={index === 0}>
               <summary className="faq-question">
                 <span>{question}</span>
                 <span className="faq-icon" aria-hidden="true" />

@@ -33,6 +33,25 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const { id } = await params;
     const body = await req.json();
+
+    if (
+      body &&
+      typeof body === 'object' &&
+      !Array.isArray(body) &&
+      Object.keys(body).length === 1 &&
+      typeof body.published === 'boolean'
+    ) {
+      await connectDB();
+      const updated = await HealthTip.findOneAndUpdate(
+        { _id: id, deleted: { $ne: true } },
+        { $set: { published: body.published } },
+        { new: true },
+      ).lean();
+      if (!updated) return NextResponse.json({ error: 'Article not found' }, { status: 404 });
+      revalidateBlog(updated.slug, updated.knownSlugs ?? []);
+      return NextResponse.json({ healthTip: updated });
+    }
+
     const data = healthTipSchema.parse(body);
 
     await connectDB();

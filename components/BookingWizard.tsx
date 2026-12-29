@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatBookingDate, getBookingClock, getSlotMinutes, hasBookingSlotPassed } from '@/lib/bookingDate';
 
 type ConsultType = 'quick' | 'detailed';
@@ -31,10 +31,8 @@ const TRUST_PILLARS = [
   { icon: 'fa-shield-halved', label: 'Confidential & Secure' },
 ];
 
-function slotsForDate(dateStr: string) {
-  let seed = 0;
-  for (const c of dateStr) seed += c.charCodeAt(0);
-  return TIMES.map((t, idx) => ({ time: t, unavailable: (seed + idx) % 4 === 0 }));
+function hasAtLeastTwoWords(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length >= 2;
 }
 
 export default function BookingWizard() {
@@ -50,15 +48,19 @@ export default function BookingWizard() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const reasonRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [errors, setErrors] = useState<Record<number, string>>({});
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [slotsError, setSlotsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [confirmSummary, setConfirmSummary] = useState<string>('');
 
   const consult = useMemo(() => CONSULT_OPTIONS.find((c) => c.type === type) ?? null, [type]);
   const dateLabel = date ? formatBookingDate(date) : '';
-  const slots = useMemo(() => (dateLabel ? slotsForDate(dateLabel) : []), [dateLabel]);
   const displayedMonth = month ?? date ?? clock.day;
   const year = displayedMonth.getUTCFullYear();
   const monthIndex = displayedMonth.getUTCMonth();
@@ -71,6 +73,41 @@ export default function BookingWizard() {
     const timer = window.setInterval(() => setClock(getBookingClock()), 15_000);
     return () => window.clearInterval(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (step !== 2 || !dateLabel) {
+      setBookedSlots([]);
+      setSlotsError(null);
+      setLoadingSlots(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoadingSlots(true);
+    setSlotsError(null);
+
+    fetch(`/api/bookings/availability?date=${encodeURIComponent(dateLabel)}`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Failed to load available slots');
+        const booked: string[] = Array.isArray(json.bookedSlots) ? json.bookedSlots : [];
+        setBookedSlots(booked);
+        setTime((prev) => (prev && booked.includes(prev) ? null : prev));
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setBookedSlots([]);
+        setSlotsError('Unable to check slot availability right now. Please try again.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingSlots(false);
+      });
+
+    return () => controller.abort();
+  }, [step, dateLabel]);
 
   function setError(n: number, msg: string | null) {
     setErrors((prev) => {
@@ -109,8 +146,20 @@ export default function BookingWizard() {
     }
 
     if (step === 3) {
-      if (!name.trim() || !age.trim() || !phone.trim() || !reason.trim()) {
-        return setError(3, 'Please fill Name, Age, Phone Number and Reason.');
+      const reasonValid = hasAtLeastTwoWords(reason);
+      if (!reasonValid) {
+        setReasonError('Please enter at least 2 words for your consultation reason.');
+      } else {
+        setReasonError(null);
+      }
+
+      if (!name.trim() || !age.trim() || !phone.trim()) {
+        return setError(3, 'Please fill Name, Age, WhatsApp Mobile Number and Reason.');
+      }
+      if (!reasonValid) {
+        setError(3, null);
+        reasonRef.current?.focus();
+        return;
       }
       setError(3, null);
       setStep(4);
@@ -142,6 +191,13 @@ export default function BookingWizard() {
         });
         const json = await res.json();
         if (!res.ok) {
+          if (res.status === 409) {
+            setTime(null);
+            setError(2, json.error || 'This time slot is already booked. Please choose another slot.');
+            setStep(2);
+            setSubmitting(false);
+            return;
+          }
           setError(4, json.error || 'Something went wrong. Please try again.');
           setSubmitting(false);
           return;
@@ -455,27 +511,34 @@ export default function BookingWizard() {
                   {date && (
                     <>
                       <p className="hint">{DATE_LABEL.format(date)}</p>
-                      <div className="slot-grid">
-                        {slots.map((slot) => {
-                          const minutes = getSlotMinutes(slot.time);
-                          const disabled = slot.unavailable || minutes === null || hasBookingSlotPassed(date, minutes, clock);
-                          return (
-                            <button
-                              key={slot.time}
-                              type="button"
-                              className="slot"
-                              disabled={disabled}
-                              aria-pressed={!disabled && time === slot.time}
-                              onClick={() => {
-                                setTime(slot.time);
-                                setError(2, null);
-                              }}
-                            >
-                              {slot.time}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      {loadingSlots && <p className="hint">Checking available slots...</p>}
+                      {!loadingSlots && slotsError && (
+                        <div className="error" style={{ display: 'block' }}>{slotsError}</div>
+                      )}
+                      {!loadingSlots && !slotsError && (
+                        <div className="slot-grid">
+                          {TIMES.map((slotTime) => {
+                            const minutes = getSlotMinutes(slotTime);
+                            const isBooked = bookedSlots.includes(slotTime);
+                            const disabled = isBooked || minutes === null || hasBookingSlotPassed(date, minutes, clock);
+                            return (
+                              <button
+                                key={slotTime}
+                                type="button"
+                                className="slot"
+                                disabled={disabled}
+                                aria-pressed={!disabled && time === slotTime}
+                                onClick={() => {
+                                  setTime(slotTime);
+                                  setError(2, null);
+                                }}
+                              >
+                                {slotTime}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -498,8 +561,8 @@ export default function BookingWizard() {
                   <input id="pAge" type="number" min={1} placeholder="e.g. 28" value={age} onChange={(e) => setAge(e.target.value)} />
                 </div>
                 <div className="field">
-                  <label htmlFor="pPhone">Phone Number*</label>
-                  <input id="pPhone" type="tel" placeholder="10-digit mobile" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <label htmlFor="pPhone">WhatsApp Mobile Number*</label>
+                  <input id="pPhone" type="tel" placeholder="10-digit WhatsApp number" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 </div>
                 <div className="field">
                   <label htmlFor="pEmail">Email (optional)</label>
@@ -525,12 +588,24 @@ export default function BookingWizard() {
                 <div className="field full">
                   <label htmlFor="pReason">Reason for consultation*</label>
                   <textarea
+                    ref={reasonRef}
                     id="pReason"
                     rows={3}
-                    placeholder="Briefly describe your concern..."
+                    className={reasonError ? 'input-error' : undefined}
+                    aria-invalid={Boolean(reasonError)}
+                    placeholder="Briefly describe your concern (at least 2 words)..."
                     value={reason}
-                    onChange={(e) => setReason(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setReason(val);
+                      if (reasonError && hasAtLeastTwoWords(val)) {
+                        setReasonError(null);
+                      }
+                    }}
                   />
+                  {reasonError && (
+                    <span className="field-error" role="alert">{reasonError}</span>
+                  )}
                 </div>
               </div>
               {errors[3] && <div className="error" style={{ display: 'block' }}>{errors[3]}</div>}
@@ -555,7 +630,7 @@ export default function BookingWizard() {
                   <span>{name} ({age} yrs)</span>
                 </div>
                 <div className="summary-row">
-                  <span className="label">Phone</span>
+                  <span className="label">WhatsApp Number</span>
                   <span>{phone}</span>
                 </div>
                 <div className="summary-row total">

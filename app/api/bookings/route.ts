@@ -28,6 +28,19 @@ export async function POST(req: NextRequest) {
     const data = bookingCreateSchema.parse(body);
 
     await connectDB();
+
+    const existingBooking = await Booking.exists({
+      date: data.date,
+      timeSlot: data.timeSlot,
+      status: { $ne: 'cancelled' },
+    });
+    if (existingBooking) {
+      return NextResponse.json(
+        { error: 'This time slot is already booked. Please choose another slot.' },
+        { status: 409 },
+      );
+    }
+
     const booking = await Booking.create({ ...data, status: 'pending' });
 
     // Send email notification asynchronously

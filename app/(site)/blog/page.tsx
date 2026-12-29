@@ -3,18 +3,20 @@ import Script from 'next/script';
 import type { Metadata } from 'next';
 import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 import BlogCard from '@/components/BlogCard';
-import { BLOG_PAGE_SIZE, getBlogArticles } from '@/lib/blogArticles';
+import { getBlogArticles } from '@/lib/blogArticles';
 import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME, pageMetadata } from '@/lib/seo';
+
+const BLOG_LIST_PAGE_SIZE = 6;
 
 type BlogPageProps = { searchParams: Promise<{ page?: string | string[] }> };
 
 async function resolveBlogPage({ searchParams }: BlogPageProps) {
   const [{ page }, articles] = await Promise.all([searchParams, getBlogArticles()]);
-  const totalPages = Math.max(1, Math.ceil(articles.length / BLOG_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(articles.length / BLOG_LIST_PAGE_SIZE));
   const requestedPage = typeof page === 'string' && /^[1-9]\d*$/.test(page) ? Number(page) : 1;
   const currentPage = Number.isSafeInteger(requestedPage) ? Math.min(requestedPage, totalPages) : 1;
-  const offset = (currentPage - 1) * BLOG_PAGE_SIZE;
-  return { articles: articles.slice(offset, offset + BLOG_PAGE_SIZE), currentPage, totalPages };
+  const offset = (currentPage - 1) * BLOG_LIST_PAGE_SIZE;
+  return { articles: articles.slice(offset, offset + BLOG_LIST_PAGE_SIZE), currentPage, totalPages };
 }
 
 export async function generateMetadata(props: BlogPageProps): Promise<Metadata> {
@@ -36,7 +38,6 @@ export default async function Page(props: BlogPageProps) {
           <div className="section-title text-center blog-page-header">
             <span className="eyebrow-label">Health &amp; Wellness</span>
             <h1 id="blog-title">Health Tips &amp; Insights</h1>
-            <div className="divider"></div>
             <p>Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic.</p>
           </div>
 

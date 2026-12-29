@@ -48,6 +48,24 @@ export default function HealthTipsPage() {
 
   useEffect(() => { load(); }, []);
 
+  async function toggleVisibility(tip: HealthTip) {
+    setBusyId(tip._id);
+    try {
+      const res = await fetch(`/api/health-tips/${tip._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ published: !tip.published }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to update article visibility');
+      setTips((prev) => prev.map((item) => (item._id === tip._id ? json.healthTip : item)));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to update article visibility');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function deleteTip(id: string) {
     if (!confirm('Delete this article? This cannot be undone.')) return;
     setBusyId(id);
@@ -222,6 +240,18 @@ export default function HealthTipsPage() {
                     View
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={() => toggleVisibility(t)}
+                  disabled={busyId === t._id}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
+                    t.published
+                      ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                  }`}
+                >
+                  {t.published ? 'Hide' : 'Unhide'}
+                </button>
                 <Link
                   href={`/admin/health-tips/${t._id}/edit`}
                   className="rounded-lg border border-rose-100 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-100"

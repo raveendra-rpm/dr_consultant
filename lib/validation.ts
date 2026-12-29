@@ -12,7 +12,14 @@ export const bookingCreateSchema = z.object({
   phone: z.string().trim().regex(/^\d{10}$/, 'Enter a valid 10-digit phone number'),
   email: z.string().trim().email().optional().or(z.literal('')),
   patientType: z.enum(['new', 'existing']),
-  reason: z.string().trim().min(3, 'Please describe your concern'),
+  reason: z
+    .string()
+    .trim()
+    .min(3, 'Please describe your concern')
+    .refine(
+      (value) => value.split(/\s+/).filter(Boolean).length >= 2,
+      'Please enter at least 2 words for your consultation reason',
+    ),
 }).superRefine(({ date, timeSlot }, ctx) => {
   if (!date || !timeSlot) return;
   const day = parseBookingDate(date);
@@ -27,8 +34,20 @@ export const bookingCreateSchema = z.object({
 });
 
 export const bookingUpdateSchema = z.object({
-  status: z.enum(['pending', 'confirmed', 'cancelled', 'completed']),
-});
+  status: z.enum(['pending', 'confirmed', 'cancelled', 'completed']).optional(),
+  meetingLink: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .refine(
+      (value) => !value || /^https?:\/\//i.test(value),
+      'Enter a valid meeting URL starting with https:// or http://',
+    ),
+}).refine(
+  (data) => data.status !== undefined || data.meetingLink !== undefined,
+  'Provide status or meetingLink to update',
+);
 
 export const healthTipSchema = z.object({
   title: z.string().trim().min(3, 'Title is required'),

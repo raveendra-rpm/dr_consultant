@@ -12,10 +12,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const { id } = await params;
     const body = await req.json();
-    const { status } = bookingUpdateSchema.parse(body);
+    const { status, meetingLink } = bookingUpdateSchema.parse(body);
+
+    const update: Record<string, unknown> = {};
+    if (status !== undefined) update.status = status;
+    if (meetingLink !== undefined) update.meetingLink = meetingLink;
 
     await connectDB();
-    const booking = await Booking.findByIdAndUpdate(id, { status }, { new: true });
+    const booking = await Booking.findByIdAndUpdate(id, update, { new: true });
     if (!booking) {
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
