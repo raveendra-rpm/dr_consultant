@@ -1,17 +1,18 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useLanguage } from './LanguageProvider';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { isHindi, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
     window.addEventListener('scroll', handleScroll);
-    // initial check
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -33,21 +34,29 @@ export default function Navbar() {
   };
 
   return (
-    <nav 
-      className="navbar" 
+    <nav
+      className="navbar"
       style={{ boxShadow: scrolled ? '0 5px 25px rgba(0,0,0,0.12)' : '0 2px 15px rgba(0,0,0,0.05)' }}
     >
       <div className="container nav-container">
-        <Link href="/" className="logo" onClick={closeMenu}>
-          Dr. Divya <span>Singh</span>
+        <Link href="/" className="logo notranslate" translate="no" onClick={closeMenu}>
+          {isHindi ? (
+            <>
+              डॉ. दिव्या <span>सिंह</span>
+            </>
+          ) : (
+            <>
+              Dr. Divya <span>Singh</span>
+            </>
+          )}
         </Link>
         <ul className={`nav-links ${isOpen ? 'active' : ''}`}>
-          <li><Link href="/#home" onClick={closeMenu}>Home</Link></li>
-          <li><Link href="/#about" onClick={closeMenu}>About</Link></li>
-          <li><Link href="/#expertise" onClick={closeMenu}>Expertise</Link></li>
-          <li><Link href="/#process" onClick={closeMenu}>Consult Online</Link></li>
-          <li><Link href="/#awards" onClick={closeMenu}>Awards</Link></li>
-          <li><Link href="/#contact" onClick={closeMenu}>Contact Us</Link></li>
+          <li><Link href="/#home" onClick={closeMenu}>{t('Home', 'होम')}</Link></li>
+          <li><Link href="/#about" onClick={closeMenu}>{t('About', 'परिचय')}</Link></li>
+          <li><Link href="/#expertise" onClick={closeMenu}>{t('Expertise', 'विशेषज्ञता')}</Link></li>
+          <li><Link href="/#process" onClick={closeMenu}>{t('Consult Online', 'ऑनलाइन परामर्श')}</Link></li>
+          <li><Link href="/#awards" onClick={closeMenu}>{t('Awards', 'सम्मान')}</Link></li>
+          <li><Link href="/book-online" onClick={closeMenu}>{t('Contact Us', 'संपर्क करें')}</Link></li>
           <li id="language-selector-container" style={{ listStyle: 'none' }}></li>
         </ul>
         <div className="nav-actions">

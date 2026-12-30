@@ -5,10 +5,11 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ScriptRunner from '../../components/ScriptRunner';
 import GoToTopButton from '../../components/GoToTopButton';
+import { LanguageProvider } from '../../components/LanguageProvider';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <LanguageProvider>
       <Navbar />
       {children}
       <Footer />
@@ -16,6 +17,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Script src="/script.js" strategy="lazyOnload" />
       <Script src="/google-translate.js" strategy="afterInteractive" />
       <ScriptRunner />
-    </>
+    </LanguageProvider>
   );
 }

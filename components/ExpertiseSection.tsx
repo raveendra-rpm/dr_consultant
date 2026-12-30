@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useLanguage } from './LanguageProvider';
 
 type ExpertiseItem = {
   id: string;
   modifier: string;
   icon: string;
-  title: string;
-  description: string;
+  titleEn: string;
+  titleHi: string;
+  descriptionEn: string;
+  descriptionHi: string;
   portrait?: string;
 };
 
@@ -17,44 +20,56 @@ const EXPERTISE_ITEMS: ExpertiseItem[] = [
     id: 'pregnancy',
     modifier: 'expertise-card--pregnancy',
     icon: 'fa-baby',
-    title: 'High Risk Pregnancy',
-    description: 'Expert care for complex pregnancies to ensure the safety of both mother and child.',
+    titleEn: 'High Risk Pregnancy',
+    titleHi: 'हाई-रिस्क प्रेग्नेंसी',
+    descriptionEn: 'Expert care for complex pregnancies to ensure the safety of both mother and child.',
+    descriptionHi: 'माँ और शिशु दोनों की पूरी सुरक्षा के लिए जटिल गर्भावस्था में विशेष निगरानी और इलाज।',
   },
   {
     id: 'endoscopy',
     modifier: 'expertise-card--endoscopy',
     icon: 'fa-x-ray',
-    title: 'Gynae Endoscopy',
-    description: 'Advanced minimally invasive surgical procedures for faster recovery.',
+    titleEn: 'Gynae Endoscopy',
+    titleHi: 'गायनी एंडोस्कोपी (दूरबीन सर्जरी)',
+    descriptionEn: 'Advanced minimally invasive surgical procedures for faster recovery.',
+    descriptionHi: 'कम दर्द, छोटे चीरे और तेज़ रिकवरी के लिए आधुनिक दूरबीन विधि द्वारा स्त्री रोग सर्जरी।',
   },
   {
     id: 'adolescent',
     modifier: 'expertise-card--adolescent',
     icon: 'fa-child',
-    title: 'Adolescent Health',
-    description: 'Comprehensive care and counseling for health issues during adolescence.',
+    titleEn: 'Adolescent Health',
+    titleHi: 'किशोरी स्वास्थ्य सलाह',
+    descriptionEn: 'Comprehensive care and counseling for health issues during adolescence.',
+    descriptionHi: 'किशोरावस्था में हार्मोनल बदलाव और पीरियड्स से जुड़ी समस्याओं के लिए सही परामर्श व देखभाल।',
     portrait: '/images/health.jpg',
   },
   {
     id: 'hormonal',
     modifier: 'expertise-card--hormonal',
     icon: 'fa-female',
-    title: 'PCOS Care & Menopause',
-    description: 'Specialized management of PCOS, hormonal imbalances, and menopausal transitions.',
+    titleEn: 'PCOS Care & Menopause',
+    titleHi: 'PCOS एवं मेनोपॉज़ देखभाल',
+    descriptionEn: 'Specialized management of PCOS, hormonal imbalances, and menopausal transitions.',
+    descriptionHi: 'PCOS, हार्मोनल असंतुलन और मेनोपॉज़ के लक्षणों का प्रभावी एवं संतुलित उपचार।',
   },
   {
     id: 'fertility',
     modifier: 'expertise-card--fertility',
     icon: 'fa-seedling',
-    title: 'Fertility & Reproductive Health',
-    description: 'Expert guidance for fertility concerns, conception and reproductive wellness.',
+    titleEn: 'Fertility & Reproductive Health',
+    titleHi: 'फर्टिलिटी एवं संतान प्राप्ति परामर्श',
+    descriptionEn: 'Expert guidance for fertility concerns, conception and reproductive wellness.',
+    descriptionHi: 'गर्भधारण में आ रही कठिनाइयों और प्रजनन स्वास्थ्य के लिए सही जांच व विशेषज्ञ मार्गदर्शन।',
   },
   {
     id: 'postpartum',
     modifier: 'expertise-card--postpartum',
     icon: 'fa-hand-holding-heart',
-    title: 'Postpartum & Maternal Care',
-    description: 'Medical guidance for recovery and maternal well-being after childbirth.',
+    titleEn: 'Postpartum & Maternal Care',
+    titleHi: 'डिलीवरी के बाद माँ की देखभाल',
+    descriptionEn: 'Medical guidance for recovery and maternal well-being after childbirth.',
+    descriptionHi: 'प्रसव के बाद माँ की तेज़ रिकवरी और संपूर्ण स्वास्थ्य के लिए समर्पित चिकित्सा सलाह।',
   },
 ];
 
@@ -64,6 +79,7 @@ export default function ExpertiseSection() {
   const [visibleCards, setVisibleCards] = useState<Record<string, boolean>>({});
   const [touchedCard, setTouchedCard] = useState<string | null>(null);
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -113,7 +129,7 @@ export default function ExpertiseSection() {
 
     return () => {
       observer.disconnect();
-      timers.forEach((t) => clearTimeout(t));
+      timers.forEach((timerItem) => clearTimeout(timerItem));
     };
   }, []);
 
@@ -145,9 +161,14 @@ export default function ExpertiseSection() {
           data-expertise-reveal="intro"
           className={`expertise-intro expertise-reveal-intro${introVisible ? ' is-visible' : ''}`}
         >
-          <span className="eyebrow-label">Specializations</span>
-          <h2 id="expertise-title">Area of Interest</h2>
-          <p>Specialized treatments and compassionate care in various fields of women&apos;s health.</p>
+          <span className="eyebrow-label">{t('Specializations', 'विशेष सेवाएं')}</span>
+          <h2 id="expertise-title">{t('Area of Interest', 'प्रमुख विशेषज्ञताएं')}</h2>
+          <p>
+            {t(
+              "Specialized treatments and compassionate care in various fields of women's health.",
+              'महिलाओं के स्वास्थ्य से जुड़ी विभिन्न समस्याओं के लिए आधुनिक उपचार और संवेदनशील देखभाल।',
+            )}
+          </p>
         </div>
 
         {EXPERTISE_ITEMS.map((item) => {
@@ -175,8 +196,8 @@ export default function ExpertiseSection() {
                 <i className={`fas ${item.icon}`} />
               </span>
               <div className="expertise-copy">
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+                <h3>{t(item.titleEn, item.titleHi)}</h3>
+                <p>{t(item.descriptionEn, item.descriptionHi)}</p>
               </div>
             </article>
           );

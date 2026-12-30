@@ -3,6 +3,7 @@ import Script from 'next/script';
 import type { Metadata } from 'next';
 import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 import BlogCard from '@/components/BlogCard';
+import { T } from '@/components/LanguageProvider';
 import { getBlogArticles } from '@/lib/blogArticles';
 import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME, pageMetadata } from '@/lib/seo';
 
@@ -36,41 +37,57 @@ export default async function Page(props: BlogPageProps) {
       <section className="blog-section blog-page" id="blog" aria-labelledby="blog-title">
         <div className="container">
           <div className="section-title text-center blog-page-header">
-            <span className="eyebrow-label">Health &amp; Wellness</span>
-            <h1 id="blog-title">Health Tips &amp; Insights</h1>
-            <p>Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic.</p>
+            <h1 id="blog-title">
+              <T en="Health Tips & Insights" hi="स्वास्थ्य सुझाव एवं उपयोगी जानकारी" />
+            </h1>
+            <p>
+              <T
+                en="Read about PCOS, pregnancy care, fertility and women’s wellness at Dr. Divya Singh’s clinic."
+                hi="डॉ. दिव्या सिंह के क्लिनिक से PCOS, गर्भावस्था देखभाल, फर्टिलिटी और महिला स्वास्थ्य से जुड़े उपयोगी लेख पढ़ें।"
+              />
+            </p>
           </div>
 
-          <div className="blog-grid">
-            {articles.map((article) => (
-              <BlogCard key={article.slug} article={article} heading="h2" />
+          <div className="blog-grid blog-grid--editorial">
+            {articles.map((article, index) => (
+              <BlogCard
+                key={article.slug}
+                article={article}
+                heading="h2"
+                featured={currentPage === 1 && index === 0}
+              />
             ))}
           </div>
 
           {totalPages > 1 && (
             <nav className="blog-pagination" aria-label="Article pages">
-              {currentPage > 1 && <Link className="btn-outline" href={currentPage === 2 ? '/blog' : `/blog?page=${currentPage - 1}`} rel="prev">Previous</Link>}
-              <span>Page {currentPage} of {totalPages}</span>
-              {currentPage < totalPages && <Link className="btn-outline" href={`/blog?page=${currentPage + 1}`} rel="next">Next</Link>}
+              {currentPage > 1 && (
+                <Link className="btn-outline" href={currentPage === 2 ? '/blog' : `/blog?page=${currentPage - 1}`} rel="prev">
+                  <T en="Previous" hi="पिछला पेज" />
+                </Link>
+              )}
+              <span>
+                <T en={`Page ${currentPage} of ${totalPages}`} hi={`पेज ${currentPage} / ${totalPages}`} />
+              </span>
+              {currentPage < totalPages && (
+                <Link className="btn-outline" href={`/blog?page=${currentPage + 1}`} rel="next">
+                  <T en="Next" hi="अगला पेज" />
+                </Link>
+              )}
             </nav>
           )}
         </div>
       </section>
 
-
-
-      {/*  */}
-
-
-
-      {/*  */}
-      <a href={CLINIC_WHATSAPP_URL} className="floating-whatsapp" target="_blank" rel="noopener noreferrer"
-        aria-label="Chat with us on WhatsApp">
+      <a
+        href={CLINIC_WHATSAPP_URL}
+        className="floating-whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with us on WhatsApp"
+      >
         <i className="fab fa-whatsapp"></i>
       </a>
-
-
-
 
       <Script src="/script.js" strategy="lazyOnload" />
     </>

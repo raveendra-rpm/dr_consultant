@@ -2,15 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatBookingDate, getBookingClock, getSlotMinutes, hasBookingSlotPassed } from '@/lib/bookingDate';
+import { useLanguage } from './LanguageProvider';
 
 type ConsultType = 'quick' | 'detailed';
 type PatientType = 'new' | 'existing';
 
-const STEP_LABELS = ['Consultation', 'Date & Time', 'Your Details', 'Payment', 'Confirmed'];
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const STEP_LABELS_EN = ['Consultation', 'Date & Time', 'Your Details', 'Payment', 'Confirmed'];
+const STEP_LABELS_HI = ['परामर्श', 'तारीख व समय', 'आपकी जानकारी', 'समीक्षा', 'कन्फर्म'];
+const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS_HI = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 const TIMES = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM'];
-const MONTH_LABEL = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const DATE_LABEL = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' });
+const MONTH_LABEL_EN = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const MONTH_LABEL_HI = new Intl.DateTimeFormat('hi-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const DATE_LABEL_EN = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'UTC' });
+const DATE_LABEL_HI = new Intl.DateTimeFormat('hi-IN', { dateStyle: 'full', timeZone: 'UTC' });
 
 const CONSULT_OPTIONS: { type: ConsultType; price: number; mins: number }[] = [
   { type: 'quick', price: 1000, mins: 15 },
@@ -18,17 +23,17 @@ const CONSULT_OPTIONS: { type: ConsultType; price: number; mins: number }[] = [
 ];
 
 const CONSULT_HIGHLIGHTS = [
-  'Pregnancy & Antenatal Care',
-  'PCOS & Hormonal Guidance',
-  'Fertility & Gynae Support',
-  'Report Review & E-Prescription',
+  { en: 'Pregnancy & Antenatal Care', hi: 'गर्भावस्था एवं प्रसवपूर्व देखभाल' },
+  { en: 'PCOS & Hormonal Guidance', hi: 'PCOS व हार्मोनल मार्गदर्शन' },
+  { en: 'Fertility & Gynae Support', hi: 'फर्टिलिटी एवं स्त्री रोग सलाह' },
+  { en: 'Report Review & E-Prescription', hi: 'रिपोर्ट जांच व ई-प्रिस्क्रिप्शन' },
 ];
 
 const TRUST_PILLARS = [
-  { icon: 'fa-comments', label: 'Expert Advice' },
-  { icon: 'fa-heart-pulse', label: 'Tailored Care' },
-  { icon: 'fa-file-medical', label: 'Instant E-Rx' },
-  { icon: 'fa-shield-halved', label: 'Confidential & Secure' },
+  { icon: 'fa-comments', en: 'Expert Advice', hi: 'विशेषज्ञ सलाह' },
+  { icon: 'fa-heart-pulse', en: 'Tailored Care', hi: 'व्यक्तिगत देखभाल' },
+  { icon: 'fa-file-medical', en: 'Instant E-Rx', hi: 'तुरंत ई-प्रिस्क्रिप्शन' },
+  { icon: 'fa-shield-halved', en: 'Confidential & Secure', hi: 'गोपनीय व सुरक्षित' },
 ];
 
 function hasAtLeastTwoWords(value: string) {
@@ -36,6 +41,7 @@ function hasAtLeastTwoWords(value: string) {
 }
 
 export default function BookingWizard() {
+  const { isHindi, t } = useLanguage();
   const [step, setStep] = useState(1);
   const [type, setType] = useState<ConsultType | null>(null);
   const [date, setDate] = useState<Date | null>(null);
@@ -52,7 +58,8 @@ export default function BookingWizard() {
   const reasonRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [errors, setErrors] = useState<Record<number, string>>({});
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [bookedByDate, setBookedByDate] = useState<Record<string, string[]>>({});
+  const [prefetchedAll, setPrefetchedAll] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotsError, setSlotsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -60,13 +67,44 @@ export default function BookingWizard() {
   const [confirmSummary, setConfirmSummary] = useState<string>('');
 
   const consult = useMemo(() => CONSULT_OPTIONS.find((c) => c.type === type) ?? null, [type]);
+  // Always keep API dateLabel in standard format so backend validation passes
   const dateLabel = date ? formatBookingDate(date) : '';
+  const displayDateFull = date ? (isHindi ? DATE_LABEL_HI.format(date) : DATE_LABEL_EN.format(date)) : '';
   const displayedMonth = month ?? date ?? clock.day;
   const year = displayedMonth.getUTCFullYear();
   const monthIndex = displayedMonth.getUTCMonth();
   const firstDay = new Date(Date.UTC(year, monthIndex, 1));
   const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
   const currentMonth = new Date(Date.UTC(clock.day.getUTCFullYear(), clock.day.getUTCMonth(), 1));
+  const stepLabels = isHindi ? STEP_LABELS_HI : STEP_LABELS_EN;
+  const weekdayLabels = isHindi ? DAYS_HI : DAYS_EN;
+  const monthFormatter = isHindi ? MONTH_LABEL_HI : MONTH_LABEL_EN;
+  const dateFormatter = isHindi ? DATE_LABEL_HI : DATE_LABEL_EN;
+
+  const bookedSlots = dateLabel ? bookedByDate[dateLabel] ?? [] : [];
+  const hasCachedDate = Boolean(dateLabel && (prefetchedAll || dateLabel in bookedByDate));
+
+  // Prefetch all upcoming booked slots in the background so clicking any date in Step 2 is instant
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/bookings/availability?upcoming=1', {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json?.byDate && typeof json.byDate === 'object') {
+          setBookedByDate((prev) => ({ ...json.byDate, ...prev }));
+          setPrefetchedAll(true);
+        }
+      })
+      .catch(() => {
+        // Silent background warmup; per-date fetch handles errors if needed
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (step !== 2) return;
@@ -76,14 +114,15 @@ export default function BookingWizard() {
 
   useEffect(() => {
     if (step !== 2 || !dateLabel) {
-      setBookedSlots([]);
       setSlotsError(null);
       setLoadingSlots(false);
       return;
     }
 
     const controller = new AbortController();
-    setLoadingSlots(true);
+    if (!hasCachedDate) {
+      setLoadingSlots(true);
+    }
     setSlotsError(null);
 
     fetch(`/api/bookings/availability?date=${encodeURIComponent(dateLabel)}`, {
@@ -94,20 +133,25 @@ export default function BookingWizard() {
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to load available slots');
         const booked: string[] = Array.isArray(json.bookedSlots) ? json.bookedSlots : [];
-        setBookedSlots(booked);
+        setBookedByDate((prev) => ({ ...prev, [dateLabel]: booked }));
         setTime((prev) => (prev && booked.includes(prev) ? null : prev));
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        setBookedSlots([]);
-        setSlotsError('Unable to check slot availability right now. Please try again.');
+        if (!hasCachedDate) {
+          setSlotsError(
+            isHindi
+              ? 'इस समय स्लॉट की उपलब्धता जांची नहीं जा सकी। कृपया दोबारा प्रयास करें।'
+              : 'Unable to check slot availability right now. Please try again.',
+          );
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingSlots(false);
       });
 
     return () => controller.abort();
-  }, [step, dateLabel]);
+  }, [step, dateLabel, isHindi, hasCachedDate]);
 
   function setError(n: number, msg: string | null) {
     setErrors((prev) => {
@@ -124,7 +168,12 @@ export default function BookingWizard() {
 
   async function goNext() {
     if (step === 1) {
-      if (!type) return setError(1, 'Please select a consultation type to continue.');
+      if (!type) {
+        return setError(
+          1,
+          t('Please select a consultation type to continue.', 'आगे बढ़ने के लिए कृपया परामर्श का प्रकार चुनें।'),
+        );
+      }
       setError(1, null);
       setClock(getBookingClock());
       setStep(2);
@@ -132,13 +181,21 @@ export default function BookingWizard() {
     }
 
     if (step === 2) {
-      if (!date || !time) return setError(2, 'Please select a date and an available time slot.');
+      if (!date || !time) {
+        return setError(
+          2,
+          t('Please select a date and an available time slot.', 'कृपया तारीख और उपलब्ध समय स्लॉट चुनें।'),
+        );
+      }
       const minutes = getSlotMinutes(time);
       const currentClock = getBookingClock();
       if (minutes === null || hasBookingSlotPassed(date, minutes, currentClock)) {
         setClock(currentClock);
         setTime(null);
-        return setError(2, 'That time has passed. Please select another date or time.');
+        return setError(
+          2,
+          t('That time has passed. Please select another date or time.', 'यह समय निकल चुका है। कृपया दूसरी तारीख या समय चुनें।'),
+        );
       }
       setError(2, null);
       setStep(3);
@@ -148,13 +205,24 @@ export default function BookingWizard() {
     if (step === 3) {
       const reasonValid = hasAtLeastTwoWords(reason);
       if (!reasonValid) {
-        setReasonError('Please enter at least 2 words for your consultation reason.');
+        setReasonError(
+          t(
+            'Please enter at least 2 words for your consultation reason.',
+            'कृपया परामर्श के कारण में कम से कम 2 शब्द लिखें।',
+          ),
+        );
       } else {
         setReasonError(null);
       }
 
       if (!name.trim() || !age.trim() || !phone.trim()) {
-        return setError(3, 'Please fill Name, Age, WhatsApp Mobile Number and Reason.');
+        return setError(
+          3,
+          t(
+            'Please fill Name, Age, WhatsApp Mobile Number and Reason.',
+            'कृपया नाम, उम्र, WhatsApp मोबाइल नंबर और परामर्श का कारण भरें।',
+          ),
+        );
       }
       if (!reasonValid) {
         setError(3, null);
@@ -193,21 +261,41 @@ export default function BookingWizard() {
         if (!res.ok) {
           if (res.status === 409) {
             setTime(null);
-            setError(2, json.error || 'This time slot is already booked. Please choose another slot.');
+            setError(
+              2,
+              json.error ||
+                t(
+                  'This time slot is already booked. Please choose another slot.',
+                  'यह समय स्लॉट पहले ही बुक हो चुका है। कृपया दूसरा स्लॉट चुनें।',
+                ),
+            );
             setStep(2);
             setSubmitting(false);
             return;
           }
-          setError(4, json.error || 'Something went wrong. Please try again.');
+          setError(
+            4,
+            json.error || t('Something went wrong. Please try again.', 'कुछ तकनीकी समस्या हुई। कृपया दोबारा प्रयास करें।'),
+          );
           setSubmitting(false);
           return;
         }
-        const typeLabel = consult.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)';
+        const typeLabel =
+          consult.type === 'quick'
+            ? t('Quick Consult (15 min)', 'त्वरित परामर्श (15 मिनट)')
+            : t('Detailed Consult (30 min)', 'विस्तृत परामर्श (30 मिनट)');
+        setBookedByDate((prev) => ({
+          ...prev,
+          [dateLabel]: Array.from(new Set([...(prev[dateLabel] ?? []), time])),
+        }));
         setBookingId(json.booking._id);
-        setConfirmSummary(`${typeLabel} • ${dateLabel}, ${time} • ₹${consult.price}`);
+        setConfirmSummary(`${typeLabel} • ${displayDateFull || dateLabel}, ${time} • ₹${consult.price}`);
         setStep(5);
       } catch {
-        setError(4, 'Could not reach the server. Please try again.');
+        setError(
+          4,
+          t('Could not reach the server. Please try again.', 'सर्वर से संपर्क नहीं हो सका। कृपया दोबारा प्रयास करें।'),
+        );
       } finally {
         setSubmitting(false);
       }
@@ -234,10 +322,14 @@ export default function BookingWizard() {
   }
 
   const nextLabel =
-    step === 4 ? `Confirm Booking (₹${consult?.price ?? 0})` : step === 5 ? 'Book Another Consultation' : 'Continue';
+    step === 4
+      ? t(`Confirm Booking (₹${consult?.price ?? 0})`, `बुकिंग कन्फर्म करें (₹${consult?.price ?? 0})`)
+      : step === 5
+        ? t('Book Another Consultation', 'नया परामर्श बुक करें')
+        : t('Continue', 'आगे बढ़ें');
 
   const durationDisplay = consult ? `${consult.mins}` : '15';
-  const durationSub = consult ? 'Minutes' : '–30 Min';
+  const durationSub = consult ? t('Minutes', 'मिनट') : t('–30 Min', '–30 मिनट');
   const handAngle = consult?.type === 'detailed' ? 90 : 32;
 
   return (
@@ -250,23 +342,25 @@ export default function BookingWizard() {
       </div>
 
       <div className="book-shell">
-        {/* Left: Editorial Showcase inspired by consultation card design */}
+        {/* Left: Editorial Showcase */}
         <div className="book-showcase">
           <div className="book-brand-pill">
             <span className="book-brand-dot" aria-hidden="true" />
-            <span>Consult Dr. Divya Online</span>
+            <span>{t('Consult Dr. Divya Online', 'डॉ. दिव्या से ऑनलाइन परामर्श')}</span>
           </div>
 
           <h2 id="book-consultation-title" className="book-showcase-title">
-            <span className="book-title-light">BOOK YOUR</span>
-            <strong className="book-title-bold">ONLINE</strong>
-            <span className="book-title-light">CONSULTATION</span>
+            <span className="book-title-light">{t('BOOK YOUR', 'अपना ऑनलाइन')}</span>
+            <strong className="book-title-bold">{t('ONLINE', 'वीडियो परामर्श')}</strong>
+            <span className="book-title-light">{t('CONSULTATION', 'बुक करें')}</span>
           </h2>
 
-          {/* Signature Gradient Pill + Stopwatch Duration Dial */}
           <div className="book-timer-banner">
             <div className="book-timer-copy">
-              Get expert gynaecology, pregnancy &amp; fertility advice tailored to your health — from the comfort of home.
+              {t(
+                'Get expert gynaecology, pregnancy & fertility advice tailored to your health — from the comfort of home.',
+                'घर बैठे आराम से स्त्री रोग, गर्भावस्था और फर्टिलिटी से जुड़ी विशेषज्ञ चिकित्सा सलाह पाएं।',
+              )}
             </div>
 
             <div className="book-timer-dial-group" aria-hidden="true">
@@ -322,47 +416,46 @@ export default function BookingWizard() {
                 </svg>
               </div>
               <div className="book-timer-readout">
-                <strong>{durationDisplay}</strong>
+                <strong className="notranslate" translate="no">{durationDisplay}</strong>
                 <span>{durationSub}</span>
               </div>
             </div>
           </div>
 
-          {/* 2x2 Checkmark Highlights */}
           <ul className="book-highlights" role="list">
             {CONSULT_HIGHLIGHTS.map((item) => (
-              <li key={item}>
+              <li key={item.en}>
                 <span className="book-check-badge" aria-hidden="true">
                   <i className="fas fa-check" />
                 </span>
-                <span>{item}</span>
+                <span>{t(item.en, item.hi)}</span>
               </li>
             ))}
           </ul>
 
-          {/* 4 Circular Trust Icons */}
           <div className="book-pillars">
             {TRUST_PILLARS.map((pillar) => (
-              <div key={pillar.label} className="book-pillar">
+              <div key={pillar.en} className="book-pillar">
                 <span className="book-pillar-icon" aria-hidden="true">
                   <i className={`fas ${pillar.icon}`} />
                 </span>
-                <span className="book-pillar-label">{pillar.label}</span>
+                <span className="book-pillar-label">{t(pillar.en, pillar.hi)}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right: Interactive 5-Step Booking Wizard (all functionality preserved) */}
+        {/* Right: Interactive 5-Step Booking Wizard */}
         <div className="book-widget">
           <div className="widget-header">
             <div className="widget-header-top">
               <div>
-                <p className="widget-kicker">Quick 5-Step Booking</p>
-                <h3>Reserve Your Video Slot</h3>
+                <p className="widget-kicker">{t('Quick 5-Step Booking', 'आसान 5-स्टेप बुकिंग')}</p>
+                <h3>{t('Reserve Your Video Slot', 'अपना वीडियो स्लॉट बुक करें')}</h3>
               </div>
               <span className="widget-time-chip">
-                <i className="far fa-clock" aria-hidden="true" /> Takes &lt; 2 mins
+                <i className="far fa-clock" aria-hidden="true" />{' '}
+                {t('Takes < 2 mins', '2 मिनट से कम समय')}
               </span>
             </div>
           </div>
@@ -373,10 +466,10 @@ export default function BookingWizard() {
               style={{ width: `calc((100% - 112px) * ${(step - 1) / 4})` }}
               aria-hidden="true"
             />
-            {STEP_LABELS.map((label, i) => {
+            {stepLabels.map((label, i) => {
               const n = i + 1;
               return (
-                <div key={label} className={'step-node' + (n === step ? ' active' : '') + (n < step ? ' done' : '')}>
+                <div key={STEP_LABELS_EN[i]} className={'step-node' + (n === step ? ' active' : '') + (n < step ? ' done' : '')}>
                   <div className="step-circle">{n < step ? '✓' : n}</div>
                   <div className="step-label">{label}</div>
                 </div>
@@ -388,14 +481,14 @@ export default function BookingWizard() {
               <div className="progress-fill" style={{ width: `${((step - 1) / 4) * 100}%` }} />
             </div>
             <div className="progress-text">
-              Step {step} of 5 — {STEP_LABELS[step - 1]}
+              {t(`Step ${step} of 5 — ${stepLabels[step - 1]}`, `चरण ${step} / 5 — ${stepLabels[step - 1]}`)}
             </div>
           </div>
 
           {step === 1 && (
             <div className="panel step-panel" id="step-1">
-              <h2>Choose consultation type</h2>
-              <div className="sub">Select the option that fits your need.</div>
+              <h2>{t('Choose consultation type', 'परामर्श का प्रकार चुनें')}</h2>
+              <div className="sub">{t('Select the option that fits your need.', 'अपनी ज़रूरत के अनुसार विकल्प चुनें।')}</div>
               <div className="consult-cards">
                 <div
                   role="button"
@@ -414,12 +507,14 @@ export default function BookingWizard() {
                   }}
                 >
                   <div className="check">&#10003;</div>
-                  <div className="tag">Quick Consult</div>
-                  <div className="price">&#8377;1000 <span>/ 15 min</span></div>
+                  <div className="tag">{t('Quick Consult', 'त्वरित परामर्श')}</div>
+                  <div className="price">
+                    &#8377;1000 <span>/ {t('15 min', '15 मिनट')}</span>
+                  </div>
                   <ul>
-                    <li>Follow-up or minor concern</li>
-                    <li>Video call with Dr. Divya</li>
-                    <li>E-prescription after call</li>
+                    <li>{t('Follow-up or minor concern', 'फॉलो-अप या सामान्य समस्या')}</li>
+                    <li>{t('Video call with Dr. Divya', 'डॉ. दिव्या के साथ वीडियो कॉल')}</li>
+                    <li>{t('E-prescription after call', 'कॉल के बाद ई-प्रिस्क्रिप्शन')}</li>
                   </ul>
                 </div>
                 <div
@@ -439,12 +534,14 @@ export default function BookingWizard() {
                   }}
                 >
                   <div className="check">&#10003;</div>
-                  <div className="tag">Detailed Consult</div>
-                  <div className="price">&#8377;1500 <span>/ 30 min</span></div>
+                  <div className="tag">{t('Detailed Consult', 'विस्तृत परामर्श')}</div>
+                  <div className="price">
+                    &#8377;1500 <span>/ {t('30 min', '30 मिनट')}</span>
+                  </div>
                   <ul>
-                    <li>New patient or detailed history</li>
-                    <li>Pregnancy / fertility discussion</li>
-                    <li>Report review + E-prescription</li>
+                    <li>{t('New patient or detailed history', 'नए मरीज़ या विस्तृत केस हिस्ट्री')}</li>
+                    <li>{t('Pregnancy / fertility discussion', 'गर्भावस्था / फर्टिलिटी पर विस्तार से चर्चा')}</li>
+                    <li>{t('Report review + E-prescription', 'रिपोर्ट समीक्षा + ई-प्रिस्क्रिप्शन')}</li>
                   </ul>
                 </div>
               </div>
@@ -454,32 +551,34 @@ export default function BookingWizard() {
 
           {step === 2 && (
             <div className="panel step-panel" id="step-2">
-              <h2>Pick date &amp; time</h2>
-              <div className="sub">All times shown are IST.</div>
+              <h2>{t('Pick date & time', 'तारीख और समय चुनें')}</h2>
+              <div className="sub">{t('All times shown are IST.', 'सभी समय भारतीय समयानुसार (IST) दिखाए गए हैं।')}</div>
               <div className="booking-schedule">
-                <div className="booking-calendar" role="group" aria-label="Select a consultation date">
+                <div className="booking-calendar" role="group" aria-label={t('Select a consultation date', 'परामर्श की तारीख चुनें')}>
                   <div className="calendar-header">
                     <button
                       type="button"
                       className="calendar-nav"
-                      aria-label="Previous month"
+                      aria-label={t('Previous month', 'पिछला महीना')}
                       disabled={firstDay <= currentMonth}
                       onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}
                     >
                       <span aria-hidden="true">&lsaquo;</span>
                     </button>
-                    <h3 aria-live="polite">{MONTH_LABEL.format(firstDay)}</h3>
+                    <h3 aria-live="polite">{monthFormatter.format(firstDay)}</h3>
                     <button
                       type="button"
                       className="calendar-nav"
-                      aria-label="Next month"
+                      aria-label={t('Next month', 'अगला महीना')}
                       onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}
                     >
                       <span aria-hidden="true">&rsaquo;</span>
                     </button>
                   </div>
                   <div className="calendar-grid">
-                    {DAYS.map((day) => <span key={day} className="calendar-weekday">{day}</span>)}
+                    {weekdayLabels.map((day, i) => (
+                      <span key={DAYS_EN[i]} className="calendar-weekday">{day}</span>
+                    ))}
                     {Array.from({ length: firstDay.getUTCDay() }, (_, index) => <span key={`blank-${index}`} />)}
                     {Array.from({ length: daysInMonth }, (_, index) => {
                       const day = new Date(Date.UTC(year, monthIndex, index + 1));
@@ -487,8 +586,9 @@ export default function BookingWizard() {
                         <button
                           key={day.toISOString()}
                           type="button"
-                          className="calendar-day"
-                          aria-label={DATE_LABEL.format(day)}
+                          className="calendar-day notranslate"
+                          translate="no"
+                          aria-label={dateFormatter.format(day)}
                           aria-current={day.getTime() === clock.day.getTime() ? 'date' : undefined}
                           aria-pressed={day.getTime() === date?.getTime()}
                           disabled={day < clock.day}
@@ -506,12 +606,14 @@ export default function BookingWizard() {
                   </div>
                 </div>
                 <div className="booking-times">
-                  <h3>Time slots</h3>
-                  {!date && <p className="hint">Select a date to see available slots.</p>}
+                  <h3>{t('Time slots', 'समय स्लॉट')}</h3>
+                  {!date && (
+                    <p className="hint">{t('Select a date to see available slots.', 'उपलब्ध समय देखने के लिए कोई तारीख चुनें।')}</p>
+                  )}
                   {date && (
                     <>
-                      <p className="hint">{DATE_LABEL.format(date)}</p>
-                      {loadingSlots && <p className="hint">Checking available slots...</p>}
+                      <p className="hint">{dateFormatter.format(date)}</p>
+                      {loadingSlots && <p className="hint">{t('Checking available slots...', 'उपलब्ध स्लॉट जांचे जा रहे हैं...')}</p>}
                       {!loadingSlots && slotsError && (
                         <div className="error" style={{ display: 'block' }}>{slotsError}</div>
                       )}
@@ -525,7 +627,8 @@ export default function BookingWizard() {
                               <button
                                 key={slotTime}
                                 type="button"
-                                className="slot"
+                                className="slot notranslate"
+                                translate="no"
                                 disabled={disabled}
                                 aria-pressed={!disabled && time === slotTime}
                                 onClick={() => {
@@ -549,51 +652,84 @@ export default function BookingWizard() {
 
           {step === 3 && (
             <div className="panel step-panel" id="step-3">
-              <h2>Your details</h2>
-              <div className="sub">We&apos;ll use this to confirm your booking and send the video link.</div>
+              <h2>{t('Your details', 'आपकी जानकारी')}</h2>
+              <div className="sub">
+                {t(
+                  "We'll use this to confirm your booking and send the video link.",
+                  'आपकी बुकिंग कन्फर्म करने और वीडियो कॉल लिंक भेजने के लिए यह जानकारी उपयोग होगी।',
+                )}
+              </div>
               <div className="form-grid">
                 <div className="field">
-                  <label htmlFor="pName">Full Name*</label>
-                  <input id="pName" type="text" placeholder="e.g. Priya Sharma" value={name} onChange={(e) => setName(e.target.value)} />
+                  <label htmlFor="pName">{t('Full Name*', 'पूरा नाम*')}</label>
+                  <input
+                    id="pName"
+                    type="text"
+                    placeholder={t('e.g. Priya Sharma', 'जैसे: प्रिया शर्मा')}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="pAge">Age*</label>
-                  <input id="pAge" type="number" min={1} placeholder="e.g. 28" value={age} onChange={(e) => setAge(e.target.value)} />
+                  <label htmlFor="pAge">{t('Age*', 'उम्र*')}</label>
+                  <input
+                    id="pAge"
+                    type="number"
+                    min={1}
+                    placeholder={t('e.g. 28', 'जैसे: 28')}
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="pPhone">WhatsApp Mobile Number*</label>
-                  <input id="pPhone" type="tel" placeholder="10-digit WhatsApp number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <label htmlFor="pPhone">{t('WhatsApp Mobile Number*', 'WhatsApp मोबाइल नंबर*')}</label>
+                  <input
+                    id="pPhone"
+                    type="tel"
+                    placeholder={t('10-digit WhatsApp number', '10 अंकों का WhatsApp नंबर')}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="pEmail">Email (optional)</label>
-                  <input id="pEmail" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <label htmlFor="pEmail">{t('Email (optional)', 'ईमेल (वैकल्पिक)')}</label>
+                  <input
+                    id="pEmail"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div className="field full">
-                  <label>Are you a</label>
+                  <label>{t('Are you a', 'क्या आप')}</label>
                   <div className="toggle-row">
                     <div
                       className={'toggle-opt' + (patientType === 'new' ? ' selected' : '')}
                       onClick={() => setPatientType('new')}
                     >
-                      New Patient
+                      {t('New Patient', 'नए मरीज़ हैं')}
                     </div>
                     <div
                       className={'toggle-opt' + (patientType === 'existing' ? ' selected' : '')}
                       onClick={() => setPatientType('existing')}
                     >
-                      Existing Patient
+                      {t('Existing Patient', 'पुराने मरीज़ हैं')}
                     </div>
                   </div>
                 </div>
                 <div className="field full">
-                  <label htmlFor="pReason">Reason for consultation*</label>
+                  <label htmlFor="pReason">{t('Reason for consultation*', 'परामर्श का कारण*')}</label>
                   <textarea
                     ref={reasonRef}
                     id="pReason"
                     rows={3}
                     className={reasonError ? 'input-error' : undefined}
                     aria-invalid={Boolean(reasonError)}
-                    placeholder="Briefly describe your concern (at least 2 words)..."
+                    placeholder={t(
+                      'Briefly describe your concern (at least 2 words)...',
+                      'अपनी समस्या संक्षेप में लिखें (कम से कम 2 शब्द)...',
+                    )}
                     value={reason}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -614,28 +750,34 @@ export default function BookingWizard() {
 
           {step === 4 && (
             <div className="panel step-panel" id="step-4">
-              <h2>Review &amp; pay</h2>
-              <div className="sub">Confirm your details before payment.</div>
+              <h2>{t('Review & pay', 'विवरण जांचें और कन्फर्म करें')}</h2>
+              <div className="sub">{t('Confirm your details before payment.', 'बुकिंग कन्फर्म करने से पहले अपनी जानकारी जांच लें।')}</div>
               <div className="summary-card">
                 <div className="summary-row">
-                  <span className="label">Consultation</span>
-                  <span>{consult?.type === 'quick' ? 'Quick Consult (15 min)' : 'Detailed Consult (30 min)'}</span>
+                  <span className="label">{t('Consultation', 'परामर्श')}</span>
+                  <span>
+                    {consult?.type === 'quick'
+                      ? t('Quick Consult (15 min)', 'त्वरित परामर्श (15 मिनट)')
+                      : t('Detailed Consult (30 min)', 'विस्तृत परामर्श (30 मिनट)')}
+                  </span>
                 </div>
                 <div className="summary-row">
-                  <span className="label">Date &amp; Time</span>
-                  <span>{dateLabel}, {time}</span>
+                  <span className="label">{t('Date & Time', 'तारीख व समय')}</span>
+                  <span>{displayDateFull || dateLabel}, {time}</span>
                 </div>
                 <div className="summary-row">
-                  <span className="label">Patient</span>
-                  <span>{name} ({age} yrs)</span>
+                  <span className="label">{t('Patient', 'मरीज़')}</span>
+                  <span>
+                    {name} ({age} {t('yrs', 'वर्ष')})
+                  </span>
                 </div>
                 <div className="summary-row">
-                  <span className="label">WhatsApp Number</span>
-                  <span>{phone}</span>
+                  <span className="label">{t('WhatsApp Number', 'WhatsApp नंबर')}</span>
+                  <span className="notranslate" translate="no">{phone}</span>
                 </div>
                 <div className="summary-row total">
-                  <span className="label">Total Payable</span>
-                  <span>&#8377;{consult?.price}</span>
+                  <span className="label">{t('Total Payable', 'कुल परामर्श शुल्क')}</span>
+                  <span className="notranslate" translate="no">&#8377;{consult?.price}</span>
                 </div>
               </div>
 
@@ -647,20 +789,32 @@ export default function BookingWizard() {
             <div className="panel step-panel" id="step-5">
               <div className="confirm-wrap">
                 <div className="confirm-icon">&#10003;</div>
-                <h2>Booking Confirmed!</h2>
-                <div className="bid">Booking ID: <b>{bookingId}</b></div>
+                <h2>{t('Booking Confirmed!', 'बुकिंग कन्फर्म हो गई!')}</h2>
+                <div className="bid">
+                  {t('Booking ID:', 'बुकिंग आईडी:')} <b className="notranslate" translate="no">{bookingId}</b>
+                </div>
                 <div className="confirm-note">{confirmSummary}</div>
-                <div className="confirm-note">📲 Your video call link and reminder will be sent on WhatsApp &amp; Email 10 minutes before your slot.</div>
+                <div className="confirm-note">
+                  {t(
+                    '📲 Your video call link and reminder will be sent on WhatsApp & Email 10 minutes before your slot.',
+                    '📲 आपके तय समय से 10 मिनट पहले वीडियो कॉल लिंक और रिमाइंडर WhatsApp व ईमेल पर भेज दिया जाएगा।',
+                  )}
+                </div>
               </div>
             </div>
           )}
 
           <div className="panel-footer">
-            <button type="button" className="btn btn-ghost" style={{ visibility: step === 1 || step === 5 ? 'hidden' : 'visible' }} onClick={goBack}>
-              &larr; Back
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ visibility: step === 1 || step === 5 ? 'hidden' : 'visible' }}
+              onClick={goBack}
+            >
+              &larr; {t('Back', 'पीछे')}
             </button>
             <button type="button" className="btn btn-primary" onClick={goNext} disabled={submitting}>
-              {submitting ? 'Processing booking...' : nextLabel}
+              {submitting ? t('Processing booking...', 'बुकिंग हो रही है...') : nextLabel}
             </button>
           </div>
         </div>

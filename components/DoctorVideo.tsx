@@ -2,12 +2,14 @@
 
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-
-const title = 'Meet Dr. Divya Singh';
+import { useLanguage } from './LanguageProvider';
 
 export default function DoctorVideo({ videoUrl }: { videoUrl?: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useLanguage();
+
+  const title = t('Meet Dr. Divya Singh', 'डॉ. दिव्या सिंह से मिलें');
 
   function openVideo() {
     dialogRef.current?.showModal();
@@ -24,7 +26,9 @@ export default function DoctorVideo({ videoUrl }: { videoUrl?: string }) {
           </span>
         </span>
         <span className="avt-info">
-          <span className="avt-label"><i className="fas fa-video" aria-hidden="true" /> Watch Video</span>
+          <span className="avt-label">
+            <i className="fas fa-video" aria-hidden="true" /> {t('Watch Video', 'वीडियो देखें')}
+          </span>
           <span className="avt-title">{title}</span>
         </span>
       </button>
@@ -42,7 +46,7 @@ export default function DoctorVideo({ videoUrl }: { videoUrl?: string }) {
           <button
             type="button"
             className="video-modal-close"
-            aria-label="Close video"
+            aria-label={t('Close video', 'वीडियो बंद करें')}
             onClick={() => dialogRef.current?.close()}
           >
             <i className="fas fa-times" aria-hidden="true" />
@@ -57,10 +61,16 @@ export default function DoctorVideo({ videoUrl }: { videoUrl?: string }) {
               />
             </div>
           ) : (
-            <p className="doctor-video-unavailable">The introduction video is currently unavailable.</p>
+            <p className="doctor-video-unavailable">
+              {t('The introduction video is currently unavailable.', 'परिचय वीडियो फिलहाल उपलब्ध नहीं है।')}
+            </p>
           )}
           <p className="video-modal-caption">
-            <i className="fas fa-user-md" aria-hidden="true" /> Dr. Divya Singh — Gynaecologist &amp; Fertility Specialist, Varanasi
+            <i className="fas fa-user-md" aria-hidden="true" />{' '}
+            {t(
+              'Dr. Divya Singh — Gynaecologist & Fertility Specialist, Varanasi',
+              'डॉ. दिव्या सिंह — स्त्री रोग एवं फर्टिलिटी विशेषज्ञ, वाराणसी',
+            )}
           </p>
         </div>
       </dialog>

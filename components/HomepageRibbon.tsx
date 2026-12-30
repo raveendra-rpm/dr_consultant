@@ -1,11 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { useLanguage } from './LanguageProvider';
 
-const specialties = ['Obstetrician', 'Gynaecologist', 'Fertility Specialist', 'Compassionate Care for Women'];
+const specialtiesEn = ['Obstetrician', 'Gynaecologist', 'Fertility Specialist', 'Compassionate Care for Women'];
+const specialtiesHi = [
+  'प्रसूति विशेषज्ञ',
+  'स्त्री रोग विशेषज्ञ',
+  'फर्टिलिटी विशेषज्ञ',
+  'महिलाओं के स्वास्थ्य की संवेदनशील देखभाल',
+];
 
 export default function HomepageRibbon() {
   const [paused, setPaused] = useState(false);
+  const { isHindi } = useLanguage();
+  const specialties = isHindi ? specialtiesHi : specialtiesEn;
 
   return (
     <div className="homepage-ribbon">
