@@ -20,6 +20,7 @@ type Booking = {
   cancellationReason?: string;
   cancellationScreenshot?: string;
   rescheduledFrom?: string;
+  rescheduledTo?: string;
   paymentMethod?: string;
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
   createdAt: string;
@@ -115,6 +116,13 @@ function buildMeetingMessageLines(b: Booking, meetingLink: string): string[] {
     'Regards,',
     '*Dr. Divya Singh Clinic*',
   ];
+}
+
+function isRescheduledCancelled(b: Booking): boolean {
+  return (
+    b.status === 'cancelled' &&
+    (Boolean(b.rescheduledTo) || Boolean(b.cancellationReason?.startsWith('Rescheduled to new Booking ID:')))
+  );
 }
 
 function getRemainingSlotSeconds(b: Booking, now: Date): number | null {
@@ -1141,14 +1149,27 @@ export default function BookingsPage() {
                     <p className="text-xs text-slate-400">{b.timeSlot}</p>
                   </div>
 
-                  {/* Status dropdown */}
+                  {/* Status dropdown (locked if cancelled due to reschedule) */}
                   <div>
-                    <StatusDropdown
-                      value={b.status}
-                      disabled={isBusy}
-                      ariaLabel="Booking status"
-                      onChange={(next) => updateStatus(b._id, next)}
-                    />
+                    {isRescheduledCancelled(b) ? (
+                      <span
+                        title="Rescheduled booking — status locked"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700"
+                      >
+                        <i className="fas fa-lock text-[10px]" aria-hidden="true" />
+                        <span>Cancelled</span>
+                        <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800">
+                          Rescheduled
+                        </span>
+                      </span>
+                    ) : (
+                      <StatusDropdown
+                        value={b.status}
+                        disabled={isBusy}
+                        ariaLabel="Booking status"
+                        onChange={(next) => updateStatus(b._id, next)}
+                      />
+                    )}
                   </div>
 
                   {/* Actions */}
@@ -1239,6 +1260,14 @@ export default function BookingsPage() {
         const isDetailsMode = modalState.mode === 'details';
         const remainingSlotSeconds = getRemainingSlotSeconds(b, liveNow);
         const isLastTwoMinutes = remainingSlotSeconds !== null && remainingSlotSeconds <= 120;
+        const lockedRescheduled = isRescheduledCancelled(b);
+        const targetNewBookingId =
+          b.rescheduledTo ||
+          b.cancellationReason?.match(/Rescheduled to new Booking ID:\s*([a-f0-9]+)/i)?.[1] ||
+          null;
+        const targetNewBooking = targetNewBookingId
+          ? bookings.find((item) => item._id === targetNewBookingId) ?? null
+          : null;
 
         return (
           <div
@@ -1345,12 +1374,19 @@ export default function BookingsPage() {
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Status</p>
                       <div className="mt-1.5">
-                        <StatusDropdown
-                          value={b.status}
-                          disabled={busyId === b._id}
-                          ariaLabel="Booking status in popup"
-                          onChange={(next) => updateStatus(b._id, next)}
-                        />
+                        {lockedRescheduled ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">
+                            <i className="fas fa-lock text-[10px]" aria-hidden="true" />
+                            <span>Cancelled (Rescheduled)</span>
+                          </span>
+                        ) : (
+                          <StatusDropdown
+                            value={b.status}
+                            disabled={busyId === b._id}
+                            ariaLabel="Booking status in popup"
+                            onChange={(next) => updateStatus(b._id, next)}
+                          />
+                        )}
                       </div>
                     </div>
                     <div>
@@ -1363,6 +1399,38 @@ export default function BookingsPage() {
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Payment</p>
                         <p className="mt-1 capitalize text-slate-700">{b.paymentMethod}</p>
+                      </div>
+                    )}
+                    {lockedRescheduled && (
+                      <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <p className="text-xs font-bold text-amber-900">
+                              <i className="fas fa-lock mr-1.5" aria-hidden="true" />
+                              This appointment has been rescheduled (Status Locked)
+                            </p>
+                            {targetNewBooking ? (
+                              <p className="mt-1 text-xs text-amber-800">
+                                New Booking ID: <span className="font-semibold">{targetNewBooking._id}</span> &bull;{' '}
+                                <span className="font-semibold">{targetNewBooking.date}</span> at{' '}
+                                <span className="font-semibold">{targetNewBooking.timeSlot}</span> ({targetNewBooking.status})
+                              </p>
+                            ) : (
+                              <p className="mt-1 text-xs text-amber-800">
+                                {b.cancellationReason || `Moved to new Booking ID: ${targetNewBookingId}`}
+                              </p>
+                            )}
+                          </div>
+                          {targetNewBooking && (
+                            <button
+                              type="button"
+                              onClick={() => openModal(targetNewBooking, 'details')}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#4a1a45] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3a1336]"
+                            >
+                              View New Booking &rarr;
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
                     <div className="sm:col-span-2 lg:col-span-3">
@@ -1636,7 +1704,7 @@ export default function BookingsPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <button
                                 type="button"
-                                disabled={isRescheduleSlotTaken || rescheduleSaving}
+                                disabled={lockedRescheduled || isRescheduleSlotTaken || rescheduleSaving}
                                 onClick={() => handleConfirmReschedule(b)}
                                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#4a1a45] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3a1336] disabled:cursor-not-allowed disabled:opacity-50"
                               >

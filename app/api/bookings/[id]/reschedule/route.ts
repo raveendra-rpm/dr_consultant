@@ -72,11 +72,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
 
     // Mark the previous booking as cancelled with audit note referencing the new Booking ID
-    oldBooking.status = 'cancelled';
-    oldBooking.cancellationReason = `Rescheduled to new Booking ID: ${newBooking._id} (${date} at ${timeSlot})`;
-    await oldBooking.save();
+    const updatedOldBooking = await Booking.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          status: 'cancelled',
+          rescheduledTo: newBooking._id.toString(),
+          cancellationReason: `Rescheduled to new Booking ID: ${newBooking._id} (${date} at ${timeSlot})`,
+        },
+      },
+      { new: true },
+    );
 
-    return NextResponse.json({ oldBooking, newBooking }, { status: 201 });
+    return NextResponse.json({ oldBooking: updatedOldBooking, newBooking }, { status: 201 });
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: flattenZodError(err) }, { status: 400 });

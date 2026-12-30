@@ -25,6 +25,23 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     await connectDB();
 
+    if (status !== undefined) {
+      const existing = await Booking.findById(id).select('status rescheduledTo cancellationReason').lean();
+      if (!existing) {
+        return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+      }
+      const isRescheduledOld =
+        existing.status === 'cancelled' &&
+        (Boolean(existing.rescheduledTo) ||
+          Boolean(existing.cancellationReason?.startsWith('Rescheduled to new Booking ID:')));
+      if (isRescheduledOld && status !== existing.status) {
+        return NextResponse.json(
+          { error: 'This booking was rescheduled and its status is locked. Update the new booking instead.' },
+          { status: 400 },
+        );
+      }
+    }
+
     if (date !== undefined && timeSlot !== undefined) {
       const conflict = await Booking.exists({
         _id: { $ne: id },

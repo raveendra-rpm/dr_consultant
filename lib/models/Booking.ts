@@ -18,6 +18,7 @@ export interface IBooking {
   cancellationReason?: string;
   cancellationScreenshot?: string;
   rescheduledFrom?: string;
+  rescheduledTo?: string;
   status: BookingStatus;
   createdAt: Date;
 }
@@ -38,6 +39,7 @@ const BookingSchema = new Schema<IBooking>({
   cancellationReason: { type: String },
   cancellationScreenshot: { type: String },
   rescheduledFrom: { type: String },
+  rescheduledTo: { type: String },
   status: { type: String, enum: ['pending', 'confirmed', 'cancelled', 'completed'], default: 'pending' },
   createdAt: { type: Date, default: Date.now },
 });
