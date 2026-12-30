@@ -12,13 +12,34 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const { id } = await params;
     const body = await req.json();
-    const { status, meetingLink } = bookingUpdateSchema.parse(body);
+    const { status, date, timeSlot, meetingLink, cancellationReason, cancellationScreenshot } =
+      bookingUpdateSchema.parse(body);
 
     const update: Record<string, unknown> = {};
     if (status !== undefined) update.status = status;
+    if (date !== undefined) update.date = date;
+    if (timeSlot !== undefined) update.timeSlot = timeSlot;
     if (meetingLink !== undefined) update.meetingLink = meetingLink;
+    if (cancellationReason !== undefined) update.cancellationReason = cancellationReason;
+    if (cancellationScreenshot !== undefined) update.cancellationScreenshot = cancellationScreenshot;
 
     await connectDB();
+
+    if (date !== undefined && timeSlot !== undefined) {
+      const conflict = await Booking.exists({
+        _id: { $ne: id },
+        date,
+        timeSlot,
+        status: { $ne: 'cancelled' },
+      });
+      if (conflict) {
+        return NextResponse.json(
+          { error: 'Another active booking already exists for this date and time slot.' },
+          { status: 409 },
+        );
+      }
+    }
+
     const booking = await Booking.findByIdAndUpdate(id, update, { new: true });
     if (!booking) {
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });

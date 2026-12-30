@@ -35,6 +35,8 @@ export const bookingCreateSchema = z.object({
 
 export const bookingUpdateSchema = z.object({
   status: z.enum(['pending', 'confirmed', 'cancelled', 'completed']).optional(),
+  date: z.string().trim().min(1).optional(),
+  timeSlot: z.string().trim().min(1).optional(),
   meetingLink: z
     .string()
     .trim()
@@ -44,9 +46,29 @@ export const bookingUpdateSchema = z.object({
       (value) => !value || /^https?:\/\//i.test(value),
       'Enter a valid meeting URL starting with https:// or http://',
     ),
+  cancellationReason: z.string().trim().max(1000).optional(),
+  cancellationScreenshot: z
+    .string()
+    .trim()
+    .max(2_000_000, 'Screenshot is too large')
+    .optional()
+    .refine(
+      (value) =>
+        !value ||
+        /^\/(?![\/\\])[^\\\s]+$/.test(value) ||
+        /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(value) ||
+        /^https?:\/\//i.test(value),
+      'Invalid screenshot image format',
+    ),
 }).refine(
-  (data) => data.status !== undefined || data.meetingLink !== undefined,
-  'Provide status or meetingLink to update',
+  (data) =>
+    data.status !== undefined ||
+    data.meetingLink !== undefined ||
+    data.date !== undefined ||
+    data.timeSlot !== undefined ||
+    data.cancellationReason !== undefined ||
+    data.cancellationScreenshot !== undefined,
+  'Provide a valid field to update',
 );
 
 export const healthTipSchema = z.object({

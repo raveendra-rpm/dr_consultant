@@ -15,6 +15,9 @@ export interface IBooking {
   patientType: 'new' | 'existing';
   reason: string;
   meetingLink?: string;
+  cancellationReason?: string;
+  cancellationScreenshot?: string;
+  rescheduledFrom?: string;
   status: BookingStatus;
   createdAt: Date;
 }
@@ -32,6 +35,9 @@ const BookingSchema = new Schema<IBooking>({
   patientType: { type: String, enum: ['new', 'existing'], required: true },
   reason: { type: String, required: true },
   meetingLink: { type: String },
+  cancellationReason: { type: String },
+  cancellationScreenshot: { type: String },
+  rescheduledFrom: { type: String },
   status: { type: String, enum: ['pending', 'confirmed', 'cancelled', 'completed'], default: 'pending' },
   createdAt: { type: Date, default: Date.now },
 });
