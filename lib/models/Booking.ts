@@ -38,5 +38,5 @@ const BookingSchema = new Schema<IBooking>({
 
 BookingSchema.index({ date: 1, status: 1 });
 
-const Booking = (models.Booking as mongoose.Model<IBooking>) || model<IBooking>('Booking', BookingSchema);
-export default Booking;
+delete mongoose.models.Booking;
+export default model<IBooking>('Booking', BookingSchema);

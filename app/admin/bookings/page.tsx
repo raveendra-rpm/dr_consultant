@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
+import { formatBookingDate, getBookingClock, getSlotMinutes, hasBookingSlotPassed, parseBookingDate } from '@/lib/bookingDate';
 
 type Booking = {
   _id: string;
@@ -27,6 +28,7 @@ type ModalState = {
 } | null;
 
 const PAGE_SIZE = 15;
+const SLOT_TIMES = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM'];
 const STATUS_OPTIONS: Booking['status'][] = ['pending', 'confirmed', 'cancelled', 'completed'];
 
 const STATUS_CONFIG: Record<Booking['status'], { label: string; bg: string; text: string; dot: string }> = {
@@ -109,6 +111,93 @@ function buildMeetingMessageLines(b: Booking, meetingLink: string): string[] {
   ];
 }
 
+function StatusDropdown({
+  value,
+  disabled,
+  ariaLabel,
+  onChange,
+}: {
+  value: Booking['status'];
+  disabled?: boolean;
+  ariaLabel: string;
+  onChange: (next: Booking['status']) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const sc = STATUS_CONFIG[value];
+
+  useEffect(() => {
+    if (!open) return;
+    function onDocClick(e: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative inline-block">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`inline-flex items-center gap-2 rounded-full border border-black/5 px-3 py-1.5 text-xs font-semibold shadow-xs transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-rose-200 disabled:opacity-50 ${sc.bg} ${sc.text}`}
+      >
+        <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
+        <span>{sc.label}</span>
+        <i
+          className={`fas fa-chevron-down text-[10px] opacity-70 transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 top-full z-50 mt-1.5 w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+        >
+          {STATUS_OPTIONS.map((statusOption) => {
+            const cfg = STATUS_CONFIG[statusOption];
+            const isSelected = statusOption === value;
+            return (
+              <button
+                key={statusOption}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setOpen(false);
+                  if (statusOption !== value) onChange(statusOption);
+                }}
+                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
+                  isSelected ? `${cfg.bg} ${cfg.text}` : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
+                  <span>{cfg.label}</span>
+                </span>
+                {isSelected && <i className="fas fa-check text-[10px]" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StatCard({ label, value, icon, color }: { label: string; value: number; icon: string; color: string }) {
   return (
     <div className="admin-stat-card rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -128,6 +217,9 @@ export default function BookingsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
+  const [slotDateIso, setSlotDateIso] = useState<string>(() => getBookingClock().day.toISOString().slice(0, 10));
+  const [filterBySlotDate, setFilterBySlotDate] = useState(false);
+  const [clock, setClock] = useState(() => getBookingClock());
   const [currentPage, setCurrentPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [modalState, setModalState] = useState<ModalState>(null);
@@ -136,23 +228,33 @@ export default function BookingsPage() {
   const [zoomError, setZoomError] = useState<string | null>(null);
   const [zoomSavedNote, setZoomSavedNote] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const qs = statusFilter ? `?status=${statusFilter}` : '';
-      const res = await fetch(`/api/bookings${qs}`);
+      const res = await fetch('/api/bookings', { cache: 'no-store' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load bookings');
       setBookings(json.bookings);
+      setClock(getBookingClock());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load bookings');
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Failed to load bookings');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  }, [statusFilter]);
+  }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    const timer = window.setInterval(() => {
+      load(true);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
 
   const activeBooking = modalState ? bookings.find((b) => b._id === modalState.bookingId) ?? null : null;
 
@@ -190,13 +292,9 @@ export default function BookingsPage() {
     }
   }
 
-  async function saveMeetingLink(booking: Booking): Promise<Booking | null> {
-    const trimmed = zoomInput.trim();
-    if (!trimmed) {
-      setZoomError('Please enter a meeting link first.');
-      return null;
-    }
-    if (!/^https?:\/\//i.test(trimmed)) {
+  async function saveMeetingLink(booking: Booking, overrideValue?: string): Promise<Booking | null> {
+    const trimmed = (overrideValue !== undefined ? overrideValue : zoomInput).trim();
+    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
       setZoomError('Meeting link must start with https:// or http://');
       return null;
     }
@@ -213,7 +311,8 @@ export default function BookingsPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to save meeting link');
       setBookings((prev) => prev.map((b) => (b._id === booking._id ? json.booking : b)));
-      setZoomSavedNote('Meeting link saved.');
+      setZoomInput(json.booking.meetingLink ?? '');
+      setZoomSavedNote(trimmed ? 'Meeting link saved.' : 'Meeting link cleared.');
       return json.booking as Booking;
     } catch (err) {
       setZoomError(err instanceof Error ? err.message : 'Failed to save meeting link');
@@ -224,9 +323,14 @@ export default function BookingsPage() {
   }
 
   async function handleSaveAndSendMeeting(booking: Booking) {
-    const updated = await saveMeetingLink(booking);
+    const trimmed = zoomInput.trim();
+    if (!trimmed) {
+      setZoomError('Please enter a meeting link first.');
+      return;
+    }
+    const updated = await saveMeetingLink(booking, trimmed);
     if (!updated) return;
-    const href = buildWhatsAppHref(updated.phone, buildMeetingMessageLines(updated, zoomInput.trim()));
+    const href = buildWhatsAppHref(updated.phone, buildMeetingMessageLines(updated, trimmed));
     if (!href) {
       setZoomError('Patient phone number is invalid for WhatsApp.');
       return;
@@ -234,10 +338,37 @@ export default function BookingsPage() {
     window.open(href, '_blank', 'noopener,noreferrer');
   }
 
-  const totalPages = Math.max(1, Math.ceil(bookings.length / PAGE_SIZE));
+  const selectedSlotDate = parseBookingDate(slotDateIso) ?? clock.day;
+  const selectedSlotDateLabel = formatBookingDate(selectedSlotDate);
+  const todayIso = clock.day.toISOString().slice(0, 10);
+  const tomorrowIso = new Date(clock.day.getTime() + 86_400_000).toISOString().slice(0, 10);
+
+  const activeBookingsForDate = bookings.filter(
+    (b) => b.date === selectedSlotDateLabel && b.status !== 'cancelled',
+  );
+
+  const slotDetails = SLOT_TIMES.map((slotTime) => {
+    const booking = activeBookingsForDate.find((b) => b.timeSlot === slotTime) ?? null;
+    const minutes = getSlotMinutes(slotTime);
+    const passed = minutes === null || hasBookingSlotPassed(selectedSlotDate, minutes, clock);
+    const state: 'booked' | 'passed' | 'available' = booking ? 'booked' : passed ? 'passed' : 'available';
+    return { slotTime, booking, state };
+  });
+
+  const availableSlotCount = slotDetails.filter((s) => s.state === 'available').length;
+  const bookedSlotCount = slotDetails.filter((s) => s.state === 'booked').length;
+  const passedSlotCount = slotDetails.filter((s) => s.state === 'passed').length;
+
+  const filteredBookings = bookings.filter((b) => {
+    if (statusFilter && b.status !== statusFilter) return false;
+    if (filterBySlotDate && b.date !== selectedSlotDateLabel) return false;
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * PAGE_SIZE;
-  const paginatedBookings = bookings.slice(startIndex, startIndex + PAGE_SIZE);
+  const paginatedBookings = filteredBookings.slice(startIndex, startIndex + PAGE_SIZE);
 
   const stats = {
     total: bookings.length,
@@ -256,7 +387,7 @@ export default function BookingsPage() {
             <p className="mt-0.5 text-sm text-slate-500">Manage all patient consultation bookings</p>
           </div>
           <button
-            onClick={load}
+            onClick={() => load(false)}
             className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 sm:mt-0"
           >
             <span>↻</span> Refresh
@@ -270,6 +401,135 @@ export default function BookingsPage() {
         <StatCard label="Pending" value={stats.pending} icon="fa-clock" color="text-amber-600" />
         <StatCard label="Confirmed" value={stats.confirmed} icon="fa-calendar-check" color="text-emerald-600" />
         <StatCard label="Completed" value={stats.completed} icon="fa-circle-check" color="text-slate-700" />
+      </div>
+
+      {/* Real-Time Date-Wise Slot Availability */}
+      <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-slate-800">Real-Time Time Slots</h2>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                {availableSlotCount} Available
+              </span>
+              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                {bookedSlotCount} Booked
+              </span>
+              {passedSlotCount > 0 && (
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500">
+                  {passedSlotCount} Passed
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Showing slot status for <span className="font-semibold text-slate-700">{selectedSlotDateLabel}</span> (IST &bull; auto-refreshes every 30s)
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSlotDateIso(todayIso);
+                setCurrentPage(1);
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                slotDateIso === todayIso
+                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSlotDateIso(tomorrowIso);
+                setCurrentPage(1);
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                slotDateIso === tomorrowIso
+                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Tomorrow
+            </button>
+            <input
+              type="date"
+              aria-label="Check slots for date"
+              value={slotDateIso}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                setSlotDateIso(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-rose-400 focus:bg-white"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={filterBySlotDate}
+                onChange={(e) => {
+                  setFilterBySlotDate(e.target.checked);
+                  setCurrentPage(1);
+                }}
+                className="accent-rose-600"
+              />
+              Filter list by date
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {slotDetails.map(({ slotTime, booking, state }) => {
+            if (state === 'booked' && booking) {
+              const cc = CONSULT_CONFIG[booking.consultationType] ?? CONSULT_CONFIG.quick;
+              return (
+                <button
+                  key={slotTime}
+                  type="button"
+                  onClick={() => openModal(booking, 'details')}
+                  className="flex flex-col items-start rounded-xl border border-[#4a1a45] bg-[#4a1a45] p-3 text-left text-white shadow-sm transition hover:bg-[#3a1336]"
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-white">{slotTime}</span>
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-rose-100">
+                      {cc.label}
+                    </span>
+                  </div>
+                  <p className="mt-1 w-full truncate text-xs font-medium text-rose-100">{booking.patientName}</p>
+                  <span className="mt-0.5 text-[10px] capitalize text-rose-200">Booked &bull; {booking.status}</span>
+                </button>
+              );
+            }
+
+            if (state === 'passed') {
+              return (
+                <div
+                  key={slotTime}
+                  className="flex flex-col justify-between rounded-xl border border-slate-100 bg-slate-50 p-3 opacity-60"
+                >
+                  <span className="text-xs font-semibold text-slate-500">{slotTime}</span>
+                  <span className="mt-1 text-[11px] font-medium text-slate-400">Time passed</span>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={slotTime}
+                className="flex flex-col justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 p-3"
+              >
+                <span className="text-xs font-bold text-slate-800">{slotTime}</span>
+                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Available
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Filter Bar */}
@@ -307,29 +567,32 @@ export default function BookingsPage() {
         </div>
       )}
 
-      {!loading && !error && bookings.length === 0 && (
+      {!loading && !error && filteredBookings.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white py-24 text-center">
           <span className="text-5xl">🗓️</span>
           <p className="mt-4 text-base font-semibold text-slate-700">No bookings found</p>
           <p className="mt-1 text-sm text-slate-400">
-            {statusFilter ? `No bookings with status "${statusFilter}"` : "No bookings yet. They'll appear here once patients book."}
+            {filterBySlotDate
+              ? `No bookings on ${selectedSlotDateLabel}${statusFilter ? ` with status "${statusFilter}"` : ''}.`
+              : statusFilter
+                ? `No bookings with status "${statusFilter}"`
+                : "No bookings yet. They'll appear here once patients book."}
           </p>
         </div>
       )}
 
       {/* Bookings List */}
-      {!loading && !error && bookings.length > 0 && (
+      {!loading && !error && filteredBookings.length > 0 && (
         <>
           <div className="space-y-3">
             {paginatedBookings.map((b) => {
-            const sc = STATUS_CONFIG[b.status];
             const cc = CONSULT_CONFIG[b.consultationType] ?? CONSULT_CONFIG.quick;
             const isBusy = busyId === b._id;
 
             return (
               <div
                 key={b._id}
-                className={`overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all ${isBusy ? 'opacity-60' : ''}`}
+                className={`rounded-2xl border border-slate-100 bg-white shadow-sm transition-all ${isBusy ? 'opacity-60' : ''}`}
               >
                 <div className="admin-booking-row p-4">
                   {/* Patient Info */}
@@ -364,20 +627,12 @@ export default function BookingsPage() {
 
                   {/* Status dropdown */}
                   <div>
-                    <div className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${sc.bg} ${sc.text}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
-                      <select
-                        value={b.status}
-                        aria-label="Booking status"
-                        disabled={isBusy}
-                        onChange={(e) => updateStatus(b._id, e.target.value as Booking['status'])}
-                        className={`cursor-pointer bg-transparent font-semibold outline-none ${sc.text}`}
-                      >
-                        {STATUS_OPTIONS.map((s) => (
-                          <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
-                        ))}
-                      </select>
-                    </div>
+                    <StatusDropdown
+                      value={b.status}
+                      disabled={isBusy}
+                      ariaLabel="Booking status"
+                      onChange={(next) => updateStatus(b._id, next)}
+                    />
                   </div>
 
                   {/* Actions */}
@@ -408,8 +663,8 @@ export default function BookingsPage() {
           <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm sm:flex-row">
             <p className="text-xs text-slate-500">
               Showing <span className="font-semibold text-slate-700">{startIndex + 1}</span>
-              –<span className="font-semibold text-slate-700">{Math.min(startIndex + PAGE_SIZE, bookings.length)}</span> of{' '}
-              <span className="font-semibold text-slate-700">{bookings.length}</span> bookings
+              –<span className="font-semibold text-slate-700">{Math.min(startIndex + PAGE_SIZE, filteredBookings.length)}</span> of{' '}
+              <span className="font-semibold text-slate-700">{filteredBookings.length}</span> bookings
             </p>
             {totalPages > 1 && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -463,25 +718,24 @@ export default function BookingsPage() {
       {/* Details & WhatsApp Modal Popup */}
       {modalState && activeBooking && (() => {
         const b = activeBooking;
-        const sc = STATUS_CONFIG[b.status];
         const cc = CONSULT_CONFIG[b.consultationType] ?? CONSULT_CONFIG.quick;
         const appointmentHref = buildWhatsAppHref(b.phone, buildAppointmentMessageLines(b));
         const isDetailsMode = modalState.mode === 'details';
 
         return (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="booking-modal-title"
             onClick={() => setModalState(null)}
           >
             <div
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+              className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 id="booking-modal-title" className="text-lg font-bold text-slate-800">
@@ -505,7 +759,7 @@ export default function BookingsPage() {
                 </button>
               </div>
 
-              <div className="space-y-6 p-6">
+              <div className="space-y-6 p-4 sm:p-6">
                 {/* Mode switcher tabs */}
                 <div className="flex gap-2 rounded-xl bg-slate-100 p-1">
                   <button
@@ -527,7 +781,7 @@ export default function BookingsPage() {
 
                 {/* Details Grid (shown in Details mode) */}
                 {isDetailsMode && (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Patient</p>
                       <p className="mt-1 font-medium text-slate-800">
@@ -556,19 +810,13 @@ export default function BookingsPage() {
                     )}
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Status</p>
-                      <div className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${sc.bg} ${sc.text}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${sc.dot}`} />
-                        <select
+                      <div className="mt-1.5">
+                        <StatusDropdown
                           value={b.status}
-                          aria-label="Booking status in popup"
                           disabled={busyId === b._id}
-                          onChange={(e) => updateStatus(b._id, e.target.value as Booking['status'])}
-                          className={`cursor-pointer bg-transparent font-semibold outline-none ${sc.text}`}
-                        >
-                          {STATUS_OPTIONS.map((s) => (
-                            <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
-                          ))}
-                        </select>
+                          ariaLabel="Booking status in popup"
+                          onChange={(next) => updateStatus(b._id, next)}
+                        />
                       </div>
                     </div>
                     <div>
@@ -583,9 +831,28 @@ export default function BookingsPage() {
                         <p className="mt-1 capitalize text-slate-700">{b.paymentMethod}</p>
                       </div>
                     )}
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-2 lg:col-span-3">
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Reason for Consultation</p>
                       <p className="mt-1 break-words whitespace-pre-wrap text-slate-700">{b.reason}</p>
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Meeting Link</p>
+                      {b.meetingLink ? (
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2">
+                          <span className="min-w-0 flex-1 truncate text-xs text-slate-600">{b.meetingLink}</span>
+                          <a
+                            href={b.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#4a1a45] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3a1336]"
+                          >
+                            <i className="fas fa-video" aria-hidden="true" />
+                            Join Meeting
+                          </a>
+                        </div>
+                      ) : (
+                        <p className="mt-1 text-xs text-slate-400">No meeting link saved yet. Add one below to join or send.</p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -635,9 +902,30 @@ export default function BookingsPage() {
                           setZoomError(null);
                           setZoomSavedNote(null);
                         }}
+                        onPaste={(e) => {
+                          const pasted = e.clipboardData.getData('text').trim();
+                          if (/^https?:\/\//i.test(pasted)) {
+                            window.setTimeout(() => {
+                              saveMeetingLink(b, pasted);
+                            }, 0);
+                          }
+                        }}
                         placeholder="https://meet.google.com/... or https://zoom.us/j/..."
                         className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                       />
+                      {(zoomInput || b.meetingLink) && (
+                        <button
+                          type="button"
+                          disabled={savingZoom}
+                          onClick={() => {
+                            setZoomInput('');
+                            saveMeetingLink(b, '');
+                          }}
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                        >
+                          Clear
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={savingZoom}
