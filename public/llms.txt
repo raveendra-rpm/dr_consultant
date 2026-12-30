@@ -1,0 +1,32 @@
+# Dr. Divya Singh — Obstetrician, Gynaecologist & Fertility Specialist
+
+> Official website for Dr. Divya Singh (MBBS, MS, FMAS, D.MAS, FRM - KIEL, Germany), Consultant Obstetrician, Gynaecologist, Gynae Endoscopic Surgeon & Fertility Specialist at Sudha Surgical Multispeciality Hospital, Varanasi, Uttar Pradesh, India.
+
+## Services & Specializations
+- High Risk Pregnancy & Antenatal Care
+- Gynae Endoscopy (Minimally Invasive Surgery)
+- PCOS Care, Hormonal Imbalance & Menopause Management
+- Fertility & Reproductive Health
+- Adolescent Health Counseling
+- Postpartum & Maternal Care
+
+## Online Video Consultation
+- Available 7 days a week in **English** and **Hindi**
+- Quick Consult (15 min): ₹1,000
+- Detailed Consult (30 min): ₹1,500
+- Digital e-prescription delivered via WhatsApp and Email within 15–30 minutes
+- Book online: https://dr-consultant.vercel.app/book-online
+
+## Clinic & Contact
+- Hospital: Sudha Surgical Multispeciality Hospital, Varanasi, Uttar Pradesh, India
+- Phone / WhatsApp: +91 9919999731
+- Email: divyaksinghds@gmail.com
+- Instagram: https://www.instagram.com/dr.divya.singh__/
+
+## Key Pages
+- Home: https://dr-consultant.vercel.app/
+- Book Online Consultation: https://dr-consultant.vercel.app/book-online
+- Health Tips & Blog: https://dr-consultant.vercel.app/blog
+- Privacy Policy: https://dr-consultant.vercel.app/privacy
+- Terms & Conditions: https://dr-consultant.vercel.app/terms
+- Refund & Cancellation Policy: https://dr-consultant.vercel.app/refund

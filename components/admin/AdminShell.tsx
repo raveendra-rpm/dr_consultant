@@ -7,6 +7,7 @@ const navItems = [
   { href: '/admin/bookings', label: 'Bookings', icon: 'fas fa-calendar-check' },
   { href: '/admin/health-tips', label: 'Blog', icon: 'fas fa-file-lines' },
   { href: '/admin/instagram', label: 'Instagram', icon: 'fab fa-instagram' },
+  { href: '/admin/media', label: 'Hero & Video', icon: 'fas fa-photo-film' },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

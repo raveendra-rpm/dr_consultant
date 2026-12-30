@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { CLINIC_WHATSAPP_URL } from '@/lib/clinicContact';
 import { BLOG_PAGE_SIZE, getBlogArticles } from '@/lib/blogArticles';
 import { getPublicInstagramSection } from '@/lib/instagramPosts';
+import { getPublicSiteSettings } from '@/lib/siteSettings';
 import BookingWizard from '@/components/BookingWizard';
 import DoctorVideo from '@/components/DoctorVideo';
 import HomepageRibbon from '@/components/HomepageRibbon';
@@ -26,9 +27,10 @@ export const metadata: Metadata = pageMetadata({
 export const revalidate = 300;
 
 export default async function Page() {
-  const [healthTips, instagram] = await Promise.all([
+  const [healthTips, instagram, siteSettings] = await Promise.all([
     getBlogArticles(BLOG_PAGE_SIZE),
     getPublicInstagramSection(),
+    getPublicSiteSettings(),
   ]);
 
   return (
@@ -117,11 +119,15 @@ export default async function Page() {
               <div className="glass-backdrop"></div>
               <div className="main-image">
                 <Image
-                  src="/assets/dr_divya.jpeg"
+                  src={siteSettings.heroImage}
                   width={800}
                   height={800}
                   style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
                   alt="Dr. Divya Singh"
+                  unoptimized={
+                    siteSettings.heroImage.startsWith('/images/uploads/') ||
+                    siteSettings.heroImage.startsWith('data:')
+                  }
                   priority
                 />
                 <div className="image-gradient-overlay"></div>
@@ -285,7 +291,7 @@ export default async function Page() {
                 </div>
               </div>
 
-              <DoctorVideo videoUrl={process.env.DOCTOR_VIDEO_EMBED_URL?.trim()} />
+              <DoctorVideo videoUrl={siteSettings.doctorVideoUrl || undefined} />
             </div>
           </div>
         </div>
